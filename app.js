@@ -32,7 +32,11 @@
     .replace(/>/g, '&gt;');
 
   const renderExpHtml = (q) => {
-    if (!q.exp) return '';
+    if (!q.exp) {
+      return `<div class="explanation-box explanation-none">
+        <span class="explanation-ref">ℹ️ Câu hỏi này không có đoạn trích trực tiếp trong Giáo trình TTHCM (2019).</span>
+      </div>`;
+    }
     return `<div class="explanation-box">
       <div class="explanation-head">
         <strong>📖 Giải thích (Giáo trình TTHCM)</strong>
