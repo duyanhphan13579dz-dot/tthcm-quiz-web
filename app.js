@@ -31,6 +31,17 @@
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
+  const renderExpHtml = (q) => {
+    if (!q.exp) return '';
+    return `<div class="explanation-box">
+      <div class="explanation-head">
+        <strong>📖 Giải thích (Giáo trình TTHCM)</strong>
+        <span class="explanation-ref">${esc(q.ref || '')}</span>
+      </div>
+      <p class="explanation-text">${esc(q.exp)}</p>
+    </div>`;
+  };
+
   // Theme
   const applyTheme = () => {
     document.documentElement.setAttribute('data-theme', state.theme);
@@ -180,13 +191,14 @@
       fb.classList.remove('hidden', 'ok', 'err');
       if (chosen === q.ans) {
         fb.classList.add('ok');
-        fb.textContent = `✓ Chính xác! Đáp án đúng là ${LETTERS[q.ans]}.`;
+        fb.innerHTML = `<div>✓ Chính xác! Đáp án đúng là ${LETTERS[q.ans]}.</div>${renderExpHtml(q)}`;
       } else {
         fb.classList.add('err');
-        fb.textContent = `✗ Chưa đúng. Bạn chọn ${LETTERS[chosen]}, đáp án đúng là ${LETTERS[q.ans]}.`;
+        fb.innerHTML = `<div>✗ Chưa đúng. Bạn chọn ${LETTERS[chosen]}, đáp án đúng là ${LETTERS[q.ans]}.</div>${renderExpHtml(q)}`;
       }
     } else {
       fb.classList.add('hidden');
+      fb.innerHTML = '';
     }
 
     $('btnPrev').disabled = practiceIdx === 0;
@@ -350,6 +362,9 @@
         b.innerHTML = `<span class="opt-letter">${LETTERS[oi]}</span><span>${esc(ot)}</span>`;
         optsBox.appendChild(b);
       });
+      if (q.exp) {
+        card.insertAdjacentHTML('beforeend', renderExpHtml(q));
+      }
       listEl.appendChild(card);
     });
     if (!listEl.children.length) {
@@ -468,7 +483,8 @@
         const cls = showAns && oi === q.ans ? 'study-opt yellow-ans' : 'study-opt';
         return `<div class="${cls}"><strong>${LETTERS[oi]}.</strong> ${esc(ot)}</div>`;
       }).join('');
-      div.innerHTML = `<div class="study-q">Câu ${q.id}. ${esc(q.q)}</div><div class="study-opts">${optsHtml}</div>`;
+      const expHtml = showAns ? renderExpHtml(q) : '';
+      div.innerHTML = `<div class="study-q">Câu ${q.id}. ${esc(q.q)}</div><div class="study-opts">${optsHtml}</div>${expHtml}`;
       frag.appendChild(div);
     });
     listEl.appendChild(frag);
