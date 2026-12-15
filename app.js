@@ -33,13 +33,18 @@
 
   const renderExpHtml = (q) => {
     if (!q.exp) {
+      const note = q.ref
+        ? `ℹ️ Chưa có đoạn trích trực tiếp trong giáo trình/tự luận — ${esc(q.ref)}.`
+        : 'ℹ️ Câu hỏi này không có đoạn trích trực tiếp trong tài liệu môn học.';
       return `<div class="explanation-box explanation-none">
-        <span class="explanation-ref">ℹ️ Câu hỏi này không có đoạn trích trực tiếp trong Giáo trình TTHCM (2019).</span>
+        <span class="explanation-ref">${note}</span>
       </div>`;
     }
+    const isTextbook = (q.ref || '').startsWith('Giáo trình');
+    const title = isTextbook ? '📖 Giải thích (Giáo trình TTHCM)' : '📖 Giải thích (Tài liệu môn học)';
     return `<div class="explanation-box">
       <div class="explanation-head">
-        <strong>📖 Giải thích (Giáo trình TTHCM)</strong>
+        <strong>${title}</strong>
         <span class="explanation-ref">${esc(q.ref || '')}</span>
       </div>
       <p class="explanation-text">${esc(q.exp)}</p>
