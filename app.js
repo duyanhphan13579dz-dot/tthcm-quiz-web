@@ -72,23 +72,20 @@
   const renderStats = () => {
     const entries = Object.entries(state.answers);
     const done = entries.length;
-    const coreTotal = QUESTIONS.filter((q) => q.isCore).length;
-    let coreDone = 0;
     let correct = 0;
     let wrong = 0;
     for (const [idStr, chosen] of entries) {
       const q = byId.get(Number(idStr));
       if (!q) continue;
-      if (q.isCore) coreDone++;
       if (chosen === q.ans) correct++;
       else wrong++;
     }
     const acc = done ? Math.round((correct / done) * 100) : 0;
     const starCount = Object.keys(state.starred).length;
-    $('statCore').textContent = `${coreDone} / ${coreTotal}`;
     $('statDone').textContent = `${done} / ${QUESTIONS.length}`;
     $('statAcc').textContent = `${acc}%`;
-    $('statWrong').textContent = `${wrong} / ⭐ ${starCount}`;
+    $('statWrong').textContent = String(wrong);
+    $('statStar').textContent = String(starCount);
   };
 
   $('btnReset').addEventListener('click', () => {
@@ -132,12 +129,11 @@
     const prevId = keepCurrentId && practiceList[practiceIdx] ? practiceList[practiceIdx].id : null;
     const filter = $('practiceFilter').value;
     let list = QUESTIONS.filter((q) => {
-      if (filter === 'core') return q.isCore;
       if (filter === 'all') return true;
       if (filter.startsWith('ch-')) return q.chapter === Number(filter.split('-')[1]);
       if (filter === 'wrong') return state.answers[q.id] !== undefined && state.answers[q.id] !== q.ans;
       if (filter === 'starred') return !!state.starred[q.id];
-      if (filter === 'unanswered-core') return q.isCore && state.answers[q.id] === undefined;
+      if (filter === 'unanswered') return state.answers[q.id] === undefined;
       return true;
     });
     if ($('chkShuffle').checked) list = shuffleArr(list);
@@ -181,8 +177,7 @@
     const isAnswered = chosen !== undefined;
 
     $('pCounter').textContent = `Câu ${q.id} (${practiceIdx + 1}/${practiceList.length})`;
-    const coreTag = q.isCore ? '★ Trọng tâm • ' : '';
-    $('pSection').textContent = `${coreTag}${q.chapterName}`;
+    $('pSection').textContent = q.chapterName;
 
     const starBtn = $('btnStar');
     const isStarred = !!state.starred[q.id];
@@ -632,7 +627,6 @@
     const showAns = $('chkShowAns').checked;
 
     const filtered = QUESTIONS.filter((q) => {
-      if (partVal === 'core' && !q.isCore) return false;
       if (partVal.startsWith('ch-') && q.chapter !== Number(partVal.split('-')[1])) return false;
       if (!qStr) return true;
       return q.q.toLowerCase().includes(qStr) || q.opts.some((o) => o.toLowerCase().includes(qStr));

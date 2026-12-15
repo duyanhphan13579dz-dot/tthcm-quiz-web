@@ -35,11 +35,7 @@
     <!-- Global Stats Strip -->
     <section class="stats-strip" aria-label="Tiến độ học tập">
       <div class="stat-item">
-        <span class="stat-label">Trọng tâm Ch. 2-3-5-6</span>
-        <strong id="statCore">0 / 469</strong>
-      </div>
-      <div class="stat-item">
-        <span class="stat-label">Tổng đã làm</span>
+        <span class="stat-label">Đã làm (6 chương)</span>
         <strong id="statDone">0 / 682</strong>
       </div>
       <div class="stat-item">
@@ -47,8 +43,12 @@
         <strong id="statAcc">0%</strong>
       </div>
       <div class="stat-item">
-        <span class="stat-label">Câu sai / ⭐</span>
+        <span class="stat-label">Câu sai</span>
         <strong id="statWrong" class="text-danger">0</strong>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Đánh dấu ⭐</span>
+        <strong id="statStar">0</strong>
       </div>
     </section>
 
@@ -56,17 +56,16 @@
     <section id="tab-practice" class="tab-panel active">
       <div class="toolbar">
         <select id="practiceFilter" class="select">
-          <option value="core" selected>★ Trọng tâm Chương 2, 3, 5, 6 (469 câu)</option>
-          <option value="ch-2">★ Chương 2: Cơ sở &amp; Quá trình hình thành (138 câu)</option>
-          <option value="ch-3">★ Chương 3: Độc lập dân tộc &amp; CNXH (126 câu)</option>
-          <option value="ch-5">★ Chương 5: Đại đoàn kết dân tộc &amp; quốc tế (80 câu)</option>
-          <option value="ch-6">★ Chương 6: Văn hóa, đạo đức &amp; con người (125 câu)</option>
+          <option value="all" selected>Tất cả 6 chương (682 câu)</option>
           <option value="ch-1">Chương 1: Khái niệm, phương pháp &amp; ý nghĩa (96 câu)</option>
+          <option value="ch-2">Chương 2: Cơ sở &amp; Quá trình hình thành (138 câu)</option>
+          <option value="ch-3">Chương 3: Độc lập dân tộc &amp; CNXH (126 câu)</option>
           <option value="ch-4">Chương 4: Đảng CSVN &amp; Nhà nước dân chủ (117 câu)</option>
-          <option value="all">Tất cả 6 chương (682 câu)</option>
+          <option value="ch-5">Chương 5: Đại đoàn kết dân tộc &amp; quốc tế (80 câu)</option>
+          <option value="ch-6">Chương 6: Văn hóa, đạo đức &amp; con người (125 câu)</option>
           <option value="wrong">Chỉ làm câu đã sai</option>
           <option value="starred">Chỉ làm câu đánh dấu ⭐</option>
-          <option value="unanswered-core">Chưa làm (Trọng tâm 2-3-5-6)</option>
+          <option value="unanswered">Chỉ làm câu chưa làm</option>
         </select>
 
         <label class="toggle-chip">
@@ -121,21 +120,21 @@
         <h2>Thi thử trắc nghiệm</h2>
         <p class="muted">Hệ thống bốc ngẫu nhiên câu hỏi từ ngân hàng 682 câu và chấm điểm thang 10 ngay sau khi nộp bài.</p>
         <div class="exam-presets">
-          <button class="preset-btn preset-featured" data-mode="full-core" data-count="20" data-min="75">
-            <strong>🎯 Đề chuẩn 10đ – Trọng tâm Ch. 2, 3, 5, 6 (20 TN + 2 TL)</strong>
-            <span>75 phút &bull; 80% TN Ch.2-3-5-6 + 20% Ch.1-4 &bull; 2 TL VĐ 2, 3, 6, 7, 8, 9</span>
+          <button class="preset-btn preset-featured" data-mode="full" data-count="20" data-min="75">
+            <strong>🎯 Đề chuẩn 10 điểm (20 TN cả 6 chương + 2 TL 9 Vấn đề)</strong>
+            <span>75 phút &bull; 6đ Trắc nghiệm (đều 6 chương) + 4đ Tự luận (Chương 1, 3, 4, 5, 6)</span>
           </button>
-          <button class="preset-btn" data-mode="mcq-core" data-count="40" data-min="30">
-            <strong>🔥 40 câu Trọng tâm (2-3-5-6)</strong>
+          <button class="preset-btn" data-mode="mcq" data-count="40" data-min="30">
+            <strong>Trắc nghiệm 40 câu (6 chương)</strong>
             <span>30 phút</span>
           </button>
-          <button class="preset-btn" data-mode="full" data-count="20" data-min="75">
-            <strong>Đề chuẩn 10đ ngẫu nhiên (75p)</strong>
-            <span>20 TN + 2 TL cả 6 chương</span>
-          </button>
           <button class="preset-btn" data-mode="mcq" data-count="60" data-min="45">
-            <strong>Tổng ôn 60 câu (6 chương)</strong>
+            <strong>Trắc nghiệm 60 câu (6 chương)</strong>
             <span>45 phút</span>
+          </button>
+          <button class="preset-btn" data-mode="mcq" data-count="100" data-min="60">
+            <strong>Tổng ôn 100 câu TN (6 chương)</strong>
+            <span>60 phút</span>
           </button>
         </div>
       </div>
@@ -179,14 +178,13 @@
       <div class="toolbar">
         <input type="search" id="studySearch" class="search-input" placeholder="Tìm từ khóa câu hỏi hoặc đáp án (vd: Đại hội XI, Di chúc, đoàn kết)..." />
         <select id="studyPart" class="select">
-          <option value="core">★ Trọng tâm Ch. 2, 3, 5, 6 (469 câu)</option>
-          <option value="all">Tất cả 6 chương (682 câu)</option>
-          <option value="ch-2">★ Chương 2 (138 câu)</option>
-          <option value="ch-3">★ Chương 3 (126 câu)</option>
-          <option value="ch-5">★ Chương 5 (80 câu)</option>
-          <option value="ch-6">★ Chương 6 (125 câu)</option>
+          <option value="all" selected>Tất cả 6 chương (682 câu)</option>
           <option value="ch-1">Chương 1 (96 câu)</option>
+          <option value="ch-2">Chương 2 (138 câu)</option>
+          <option value="ch-3">Chương 3 (126 câu)</option>
           <option value="ch-4">Chương 4 (117 câu)</option>
+          <option value="ch-5">Chương 5 (80 câu)</option>
+          <option value="ch-6">Chương 6 (125 câu)</option>
         </select>
         <label class="toggle-chip highlight-chip">
           <input type="checkbox" id="chkShowAns" checked />
@@ -205,8 +203,8 @@
     <section id="tab-essay" class="tab-panel">
       <div class="card essay-banner">
         <div>
-          <h2>Work Tree Tự luận – 9 Vấn đề &rarr; 24 Luận điểm &rarr; 33 Câu hỏi</h2>
-          <p class="muted">Cấu trúc cây kiến thức trực tiếp từ <strong>TTHCM 9 Vấn đề.docx</strong>: mỗi vấn đề gồm <strong>1 câu tổng hợp</strong> + <strong>các câu tách theo từng luận điểm</strong> kèm dàn ý 4 điểm.</p>
+          <h2>Work Tree Tự luận – 9 Vấn đề (Chương 1, 3, 4, 5, 6) &rarr; 24 Luận điểm &rarr; 33 Câu hỏi</h2>
+          <p class="muted">Trọng tâm Tự luận tập trung vào <strong>9 Vấn đề thuộc Chương 1, 3, 4, 5, 6</strong>: mỗi vấn đề gồm <strong>1 câu tổng hợp</strong> + <strong>các câu theo từng luận điểm</strong> kèm dàn ý 4 điểm.</p>
         </div>
         <div class="essay-progress-pill" id="essayProgress">Đã thuộc: 0 / 33</div>
       </div>
