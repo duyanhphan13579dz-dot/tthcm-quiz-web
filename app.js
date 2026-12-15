@@ -276,10 +276,15 @@
   });
 
   // =========================================================================
-  // TAB 2: MOCK EXAM
+  // TAB 2: MOCK EXAM (MCQ-only OR Full 75-min 10-pt exam: 20 MCQ + 2 Essays)
   // =========================================================================
+  let examMode = 'mcq';
   let examQs = [];
+  let examEssays = [];
   let examChoices = {};
+  let examEssayDrafts = {};
+  let examEssayScores = {};
+  let examMcqPoints = 0;
   let examTimerId = null;
   let examSecLeft = 0;
 
@@ -293,10 +298,48 @@
     if (examTimerId) { clearInterval(examTimerId); examTimerId = null; }
   };
 
-  const startExam = (count, minutes) => {
+  const pickTwoDistinctEssays = () => {
+    const pool = shuffleArr(ESSAYS.filter((e) => e.type === 'core'));
+    const picked = [];
+    const usedIssues = new Set();
+    for (const e of pool) {
+      if (!usedIssues.has(e.issue)) {
+        picked.push(e);
+        usedIssues.add(e.issue);
+      }
+      if (picked.length === 2) break;
+    }
+    return picked;
+  };
+
+  const buildEssayOutlineHtml = (e) => {
+    const pts = e.points.map((pt) => `
+      <div class="essay-point">
+        <div class="essay-point-title">${esc(pt.title)}</div>
+        <p>${esc(pt.detail)}</p>
+        ${pt.evidence ? `<div class="essay-evidence"><strong>Dẫn chứng:</strong> ${esc(pt.evidence)}</div>` : ''}
+      </div>
+    `).join('');
+    const kws = (e.keywords || []).map((kw) => `<span class="kw-chip">${esc(kw)}</span>`).join('');
+    return `
+      <div class="essay-body">
+        <div class="essay-sec"><h4>1. Mở bài gợi ý</h4><p>${esc(e.intro)}</p></div>
+        <div class="essay-sec"><h4>2. Thân bài (Luận điểm &amp; Dẫn chứng)</h4>${pts}</div>
+        <div class="essay-sec"><h4>3. Liên hệ thực tiễn &amp; Sinh viên</h4><p>${esc(e.practice)}</p></div>
+        <div class="essay-sec"><h4>4. Kết luận</h4><p>${esc(e.conclusion)}</p></div>
+        <div class="essay-sec"><h4>🔑 Từ khóa chốt ý</h4><div class="kw-list">${kws}</div></div>
+      </div>
+    `;
+  };
+
+  const startExam = (mode, count, minutes) => {
     stopTimer();
+    examMode = mode;
     examQs = shuffleArr(QUESTIONS).slice(0, Math.min(count, QUESTIONS.length));
+    examEssays = mode === 'full' ? pickTwoDistinctEssays() : [];
     examChoices = {};
+    examEssayDrafts = {};
+    examEssayScores = {};
     examSecLeft = minutes * 60;
 
     $('examSetup').classList.add('hidden');
@@ -307,6 +350,14 @@
 
     const listEl = $('examList');
     listEl.innerHTML = '';
+
+    if (mode === 'full') {
+      const h1 = document.createElement('div');
+      h1.className = 'exam-part-title';
+      h1.textContent = 'PHẦN I: TRẮC NGHIỆM (6,0 điểm — 20 câu, 0,3 điểm/câu • Khuyến nghị 15–20 phút)';
+      listEl.appendChild(h1);
+    }
+
     examQs.forEach((q, idx) => {
       const card = document.createElement('div');
       card.className = 'card';
@@ -333,6 +384,32 @@
       listEl.appendChild(card);
     });
 
+    if (mode === 'full' && examEssays.length) {
+      const h2 = document.createElement('div');
+      h2.className = 'exam-part-title';
+      h2.textContent = 'PHẦN II: TỰ LUẬN (4,0 điểm — 2 câu, 2,0 điểm/câu • Khuyến nghị 45–50 phút)';
+      listEl.appendChild(h2);
+
+      examEssays.forEach((e, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="q-meta">
+            <span class="pill">Câu tự luận ${idx + 1} (2,0 điểm)</span>
+            <span class="meta-section">Vấn đề ${e.issue} &bull; ${esc(e.chapter)}</span>
+          </div>
+          <div class="q-text">${esc(e.question)}</div>
+          <textarea class="exam-essay-answer" placeholder="Viết dàn ý hoặc bài làm của bạn (Mở bài → Các luận điểm chính + dẫn chứng → Liên hệ thực tiễn & bản thân → Kết luận)..."></textarea>
+        `;
+        const ta = card.querySelector('.exam-essay-answer');
+        ta.addEventListener('input', () => {
+          examEssayDrafts[idx] = ta.value;
+          updateExamProgress();
+        });
+        listEl.appendChild(card);
+      });
+    }
+
     examTimerId = setInterval(() => {
       examSecLeft--;
       $('examTimer').textContent = fmtTime(Math.max(0, examSecLeft));
@@ -341,19 +418,42 @@
   };
 
   const updateExamProgress = () => {
-    const done = Object.keys(examChoices).length;
-    $('examProgress').textContent = `Đã chọn: ${done} / ${examQs.length}`;
+    const doneMcq = Object.keys(examChoices).length;
+    if (examMode === 'full') {
+      const doneEssay = examEssays.filter((_, i) => (examEssayDrafts[i] || '').trim().length > 0).length;
+      $('examProgress').textContent = `Trắc nghiệm: ${doneMcq}/${examQs.length} • Tự luận: ${doneEssay}/${examEssays.length}`;
+    } else {
+      $('examProgress').textContent = `Đã chọn: ${doneMcq} / ${examQs.length}`;
+    }
   };
 
-  const renderExamReview = (onlyWrong) => {
+  const updateTotalFullScore = (correctMcq) => {
+    const essaySum = examEssays.reduce((acc, _, i) => acc + (Number(examEssayScores[i]) || 0), 0);
+    const total = Math.min(10, examMcqPoints + essaySum);
+    $('resScore').textContent = total.toFixed(2);
+    $('resTitle').textContent = total >= 5 ? 'Đạt yêu cầu! 🎉' : 'Cần ôn thêm! 📚';
+    $('resSummary').textContent = `Trắc nghiệm: ${correctMcq}/${examQs.length} câu (${examMcqPoints.toFixed(2)}/6,0đ) + Tự luận tự chấm: ${essaySum.toFixed(2)}/4,0đ.`;
+  };
+
+  const renderExamReview = (onlyWrong, correctMcq = 0) => {
     $('btnReviewAll').classList.toggle('active-filter', !onlyWrong);
     $('btnReviewWrong').classList.toggle('active-filter', onlyWrong);
     const listEl = $('examReviewList');
     listEl.innerHTML = '';
+
+    if (examMode === 'full') {
+      const h1 = document.createElement('div');
+      h1.className = 'exam-part-title';
+      h1.textContent = 'PHẦN I: CHỮA BÀI TRẮC NGHIỆM (6,0 điểm)';
+      listEl.appendChild(h1);
+    }
+
+    let shownMcq = 0;
     examQs.forEach((q, idx) => {
       const chosen = examChoices[idx];
       const isRight = chosen === q.ans;
       if (onlyWrong && isRight) return;
+      shownMcq++;
       const card = document.createElement('div');
       card.className = 'card';
       card.innerHTML = `
@@ -379,16 +479,53 @@
       }
       listEl.appendChild(card);
     });
-    if (!listEl.children.length) {
-      listEl.innerHTML = '<div class="card empty-state"><p>🎉 Tuyệt vời! Không có câu nào sai.</p></div>';
+    if (!shownMcq) {
+      listEl.insertAdjacentHTML('beforeend', '<div class="card empty-state"><p>🎉 Tuyệt vời! Không có câu trắc nghiệm nào sai.</p></div>');
+    }
+
+    if (examMode === 'full' && examEssays.length) {
+      const h2 = document.createElement('div');
+      h2.className = 'exam-part-title';
+      h2.textContent = 'PHẦN II: ĐỐI CHIẾU & TỰ CHẤM TỰ LUẬN (4,0 điểm)';
+      listEl.appendChild(h2);
+
+      examEssays.forEach((e, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const userText = (examEssayDrafts[idx] || '').trim();
+        const curVal = examEssayScores[idx] !== undefined ? examEssayScores[idx] : 0;
+        card.innerHTML = `
+          <div class="q-meta">
+            <span class="pill">Câu tự luận ${idx + 1} (Tối đa 2,0 điểm)</span>
+            <span class="meta-section">Vấn đề ${e.issue} &bull; ${esc(e.chapter)}</span>
+          </div>
+          <div class="q-text">${esc(e.question)}</div>
+          <div class="user-essay-echo"><strong>Bài làm của bạn:</strong>\n${userText ? esc(userText) : '(Chưa nhập bài làm)'}</div>
+          <div class="self-grade-row">
+            <label><strong>Tự chấm điểm câu này (0 – 2,0đ):</strong></label>
+            <input type="number" class="self-grade-input" min="0" max="2" step="0.25" value="${curVal}" />
+            <span class="muted">Đối chiếu đủ ý trong dàn ý chuẩn bên dưới để cộng vào tổng điểm 10.</span>
+          </div>
+          ${buildEssayOutlineHtml(e)}
+        `;
+        const inp = card.querySelector('.self-grade-input');
+        inp.addEventListener('input', () => {
+          const v = Math.max(0, Math.min(2, parseFloat(inp.value) || 0));
+          examEssayScores[idx] = v;
+          updateTotalFullScore(correctMcq);
+        });
+        listEl.appendChild(card);
+      });
     }
   };
+
+  let lastExamCorrect = 0;
 
   const submitExam = (auto = false) => {
     if (!auto) {
       const unanswered = examQs.length - Object.keys(examChoices).length;
       const msg = unanswered > 0
-        ? `Còn ${unanswered} câu chưa chọn. Bạn vẫn muốn nộp bài?`
+        ? `Còn ${unanswered} câu trắc nghiệm chưa chọn. Bạn vẫn muốn nộp bài?`
         : 'Xác nhận nộp bài thi?';
       if (!confirm(msg)) return;
     }
@@ -401,22 +538,28 @@
         if (chosen === q.ans) correct++;
       }
     });
+    lastExamCorrect = correct;
     saveState();
     renderStats();
 
-    const score = ((correct / examQs.length) * 10).toFixed(2);
-    $('resScore').textContent = score;
-    $('resTitle').textContent = Number(score) >= 5 ? 'Đạt yêu cầu! 🎉' : 'Cần ôn thêm! 📚';
-    $('resSummary').textContent = `Bạn trả lời đúng ${correct} / ${examQs.length} câu (${Math.round((correct / examQs.length) * 100)}%).`;
+    if (examMode === 'full') {
+      examMcqPoints = (correct / examQs.length) * 6.0;
+      updateTotalFullScore(correct);
+    } else {
+      const score = ((correct / examQs.length) * 10).toFixed(2);
+      $('resScore').textContent = score;
+      $('resTitle').textContent = Number(score) >= 5 ? 'Đạt yêu cầu! 🎉' : 'Cần ôn thêm! 📚';
+      $('resSummary').textContent = `Bạn trả lời đúng ${correct} / ${examQs.length} câu (${Math.round((correct / examQs.length) * 100)}%).`;
+    }
 
     $('examActive').classList.add('hidden');
     $('examResult').classList.remove('hidden');
-    renderExamReview(false);
+    renderExamReview(false, correct);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   document.querySelectorAll('.preset-btn').forEach((btn) => {
-    btn.addEventListener('click', () => startExam(Number(btn.dataset.count), Number(btn.dataset.min)));
+    btn.addEventListener('click', () => startExam(btn.dataset.mode || 'mcq', Number(btn.dataset.count), Number(btn.dataset.min)));
   });
   $('btnSubmitExam').addEventListener('click', () => submitExam(false));
   $('btnQuitExam').addEventListener('click', () => {
@@ -429,8 +572,8 @@
     $('examResult').classList.add('hidden');
     $('examSetup').classList.remove('hidden');
   });
-  $('btnReviewAll').addEventListener('click', () => renderExamReview(false));
-  $('btnReviewWrong').addEventListener('click', () => renderExamReview(true));
+  $('btnReviewAll').addEventListener('click', () => renderExamReview(false, lastExamCorrect));
+  $('btnReviewWrong').addEventListener('click', () => renderExamReview(true, lastExamCorrect));
 
   // =========================================================================
   // TAB 3: QUICK STUDY & SEARCH

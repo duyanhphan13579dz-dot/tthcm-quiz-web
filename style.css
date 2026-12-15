@@ -501,8 +501,69 @@ button {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 14px;
-  max-width: 680px;
+  max-width: 720px;
   margin: 22px auto 0;
+}
+.preset-featured {
+  grid-column: 1 / -1;
+  border-color: var(--primary) !important;
+  background: var(--primary-soft) !important;
+}
+.preset-featured strong { color: var(--primary); font-size: 17px; }
+.exam-part-title {
+  margin: 18px 0 6px;
+  padding: 10px 14px;
+  background: var(--primary-soft);
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.exam-essay-answer {
+  width: 100%;
+  min-height: 150px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14.5px;
+  line-height: 1.55;
+  resize: vertical;
+}
+.self-grade-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  border-radius: 8px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.self-grade-input {
+  width: 78px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 14px;
+}
+.user-essay-echo {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 8px;
+  font-size: 14px;
+  white-space: pre-wrap;
 }
 .preset-btn {
   background: var(--surface);
