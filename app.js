@@ -1,9 +1,10 @@
 (() => {
   const QUESTIONS = window.TTHCM_QUESTIONS || [];
+  const ESSAYS = window.TTHCM_ESSAYS || [];
   const LETTERS = ['A', 'B', 'C', 'D'];
   const STORAGE_KEY = 'tthcm_quiz_state_v1';
 
-  // Persistent state: { answers: { [id]: chosenIdx }, starred: { [id]: true }, theme: 'light'|'dark' }
+  // Persistent state: { answers, starred, learnedEssays, theme }
   const loadState = () => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -12,11 +13,12 @@
         return {
           answers: parsed.answers || {},
           starred: parsed.starred || {},
+          learnedEssays: parsed.learnedEssays || {},
           theme: parsed.theme || 'light',
         };
       }
     } catch (_) {}
-    return { answers: {}, starred: {}, theme: 'light' };
+    return { answers: {}, starred: {}, learnedEssays: {}, theme: 'light' };
   };
 
   const state = loadState();
@@ -102,6 +104,7 @@
       document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${activeTab}`));
       if (activeTab === 'study') renderStudy();
+      if (activeTab === 'essay') renderEssays();
     });
   });
 
@@ -503,7 +506,134 @@
   $('studyPart').addEventListener('change', () => { studyPage = 1; renderStudy(); });
   $('chkShowAns').addEventListener('change', () => renderStudy());
 
+  // =========================================================================
+  // TAB 4: ESSAY (9 VẤN ĐỀ)
+  // =========================================================================
+  let essaysAllExpanded = false;
+
+  const updateEssayProgress = () => {
+    const done = ESSAYS.filter((e) => state.learnedEssays[e.id]).length;
+    $('essayProgress').textContent = `Đã thuộc: ${done} / ${ESSAYS.length}`;
+  };
+
+  const renderEssays = () => {
+    updateEssayProgress();
+    const issueVal = $('essayIssueFilter').value;
+    const typeVal = $('essayTypeFilter').value;
+    const qStr = $('essaySearch').value.trim().toLowerCase();
+
+    const filtered = ESSAYS.filter((e) => {
+      if (issueVal !== 'all' && e.issue !== Number(issueVal)) return false;
+      if (typeVal === 'core' && e.type !== 'core') return false;
+      if (typeVal === 'branch' && e.type !== 'branch') return false;
+      if (typeVal === 'unlearned' && state.learnedEssays[e.id]) return false;
+      if (!qStr) return true;
+      const hay = [
+        e.question, e.issueTitle, e.intro, e.practice, e.conclusion,
+        ...(e.keywords || []),
+        ...(e.points || []).map((p) => `${p.title} ${p.detail} ${p.evidence}`),
+      ].join(' ').toLowerCase();
+      return hay.includes(qStr);
+    });
+
+    const listEl = $('essayList');
+    listEl.innerHTML = '';
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="card empty-state"><p>Không tìm thấy câu hỏi tự luận phù hợp.</p></div>';
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    filtered.forEach((e) => {
+      const isLearned = !!state.learnedEssays[e.id];
+      const card = document.createElement('div');
+      card.className = `card essay-card${isLearned ? ' learned' : ''}`;
+
+      const pointsHtml = e.points.map((pt) => `
+        <div class="essay-point">
+          <div class="essay-point-title">${esc(pt.title)}</div>
+          <p>${esc(pt.detail)}</p>
+          ${pt.evidence ? `<div class="essay-evidence"><strong>Dẫn chứng / Trích dẫn:</strong> ${esc(pt.evidence)}</div>` : ''}
+        </div>
+      `).join('');
+
+      const kwHtml = (e.keywords || []).map((kw) => `<span class="kw-chip">${esc(kw)}</span>`).join('');
+
+      card.innerHTML = `
+        <div class="essay-head">
+          <div class="essay-badges">
+            <span class="pill">Vấn đề ${e.issue} &bull; ${esc(e.chapter)}</span>
+            <span class="${e.type === 'core' ? 'badge-core' : 'badge-branch'}">${e.type === 'core' ? 'Câu trọng tâm' : 'Câu tách nhánh'}</span>
+          </div>
+          <button class="btn-learned${isLearned ? ' is-learned' : ''}">${isLearned ? '✓ Đã thuộc' : 'Đánh dấu đã thuộc'}</button>
+        </div>
+        <h3 class="essay-question">Câu ${e.id}. ${esc(e.question)}</h3>
+        <div class="essay-actions">
+          <button class="btn-primary btn-toggle-outline">${essaysAllExpanded ? 'Ẩn dàn ý' : 'Xem dàn ý chi tiết'}</button>
+          <button class="btn-outline btn-toggle-draft">✏️ Tự nháp dàn ý</button>
+        </div>
+        <textarea class="essay-draft hidden" placeholder="Tự gõ nhanh các luận điểm chính, trích dẫn và ý liên hệ bản thân trước khi mở đáp án..."></textarea>
+        <div class="essay-body${essaysAllExpanded ? '' : ' hidden'}">
+          <div class="essay-sec">
+            <h4>1. Mở bài gợi ý</h4>
+            <p>${esc(e.intro)}</p>
+          </div>
+          <div class="essay-sec">
+            <h4>2. Thân bài (Luận điểm &amp; Dẫn chứng – 2 điểm)</h4>
+            ${pointsHtml}
+          </div>
+          <div class="essay-sec">
+            <h4>3. Liên hệ thực tiễn &amp; Bản thân sinh viên (2 điểm)</h4>
+            <p>${esc(e.practice)}</p>
+          </div>
+          <div class="essay-sec">
+            <h4>4. Kết luận</h4>
+            <p>${esc(e.conclusion)}</p>
+          </div>
+          <div class="essay-sec">
+            <h4>🔑 Từ khóa chốt ý cần thuộc lòng</h4>
+            <div class="kw-list">${kwHtml}</div>
+          </div>
+        </div>
+      `;
+
+      const bodyEl = card.querySelector('.essay-body');
+      const toggleBtn = card.querySelector('.btn-toggle-outline');
+      toggleBtn.addEventListener('click', () => {
+        const isHidden = bodyEl.classList.toggle('hidden');
+        toggleBtn.textContent = isHidden ? 'Xem dàn ý chi tiết' : 'Ẩn dàn ý';
+      });
+
+      const draftEl = card.querySelector('.essay-draft');
+      card.querySelector('.btn-toggle-draft').addEventListener('click', () => {
+        draftEl.classList.toggle('hidden');
+        if (!draftEl.classList.contains('hidden')) draftEl.focus();
+      });
+
+      const learnBtn = card.querySelector('.btn-learned');
+      learnBtn.addEventListener('click', () => {
+        if (state.learnedEssays[e.id]) delete state.learnedEssays[e.id];
+        else state.learnedEssays[e.id] = true;
+        saveState();
+        renderEssays();
+      });
+
+      frag.appendChild(card);
+    });
+    listEl.appendChild(frag);
+  };
+
+  $('essayIssueFilter').addEventListener('change', renderEssays);
+  $('essayTypeFilter').addEventListener('change', renderEssays);
+  $('essaySearch').addEventListener('input', renderEssays);
+  $('btnToggleAllEssays').addEventListener('click', () => {
+    essaysAllExpanded = !essaysAllExpanded;
+    $('btnToggleAllEssays').textContent = essaysAllExpanded ? 'Thu gọn tất cả' : 'Mở tất cả dàn ý';
+    renderEssays();
+  });
+
   // Init
   renderStats();
   rebuildPracticeList(false);
+  updateEssayProgress();
 })();

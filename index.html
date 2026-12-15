@@ -12,8 +12,8 @@
       <div class="brand">
         <span class="brand-badge">TTHCM</span>
         <div>
-          <h1>Trắc Nghiệm Tư Tưởng Hồ Chí Minh</h1>
-          <p class="subtitle">682 câu hỏi tổng hợp &bull; Luyện tập &bull; Thi thử &bull; Tra cứu</p>
+          <h1>Trắc Nghiệm &amp; Tự Luận Tư Tưởng Hồ Chí Minh</h1>
+          <p class="subtitle">682 câu trắc nghiệm &bull; 20 câu tự luận (9 vấn đề) &bull; Thi thử &bull; Tra cứu</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -26,6 +26,7 @@
       <button class="tab active" data-tab="practice" role="tab">📝 Luyện tập</button>
       <button class="tab" data-tab="exam" role="tab">⏱️ Thi thử</button>
       <button class="tab" data-tab="study" role="tab">📖 Ôn nhanh &amp; Tra cứu</button>
+      <button class="tab" data-tab="essay" role="tab">✍️ Tự luận (9 Vấn đề)</button>
     </nav>
   </header>
 
@@ -188,9 +189,46 @@
       <div id="studyList" class="study-list"></div>
       <div id="studyPagerBottom" class="pager pager-bottom"></div>
     </section>
+
+    <!-- TAB 4: ESSAY (9 VẤN ĐỀ) -->
+    <section id="tab-essay" class="tab-panel">
+      <div class="card essay-banner">
+        <div>
+          <h2>Ôn tập Tự luận – 9 Vấn đề trọng tâm (4 điểm: 2đ lý thuyết + 2đ liên hệ)</h2>
+          <p class="muted">20 câu hỏi tự luận (9 câu trọng tâm + 11 câu tách nhánh) xây dựng trực tiếp từ file <strong>TTHCM 9 Vấn đề.docx</strong>. Bấm mở dàn ý sau khi tự nhẩm từ khóa để nhớ sâu hơn.</p>
+        </div>
+        <div class="essay-progress-pill" id="essayProgress">Đã thuộc: 0 / 20</div>
+      </div>
+
+      <div class="toolbar">
+        <select id="essayIssueFilter" class="select">
+          <option value="all">Tất cả 9 vấn đề (20 câu)</option>
+          <option value="1">Vấn đề 1: Ý nghĩa học tập môn TTHCM</option>
+          <option value="2">Vấn đề 2: Độc lập dân tộc – Quyền thiêng liêng</option>
+          <option value="3">Vấn đề 3: Cách mạng giải phóng dân tộc (LĐ 1, 3, 4)</option>
+          <option value="4">Vấn đề 4: Nhà nước của nhân dân &amp; vì nhân dân</option>
+          <option value="5">Vấn đề 5: Nhà nước trong sạch &amp; phòng chống tiêu cực</option>
+          <option value="6">Vấn đề 6: Đại đoàn kết toàn dân tộc (Vai trò &amp; Điều kiện)</option>
+          <option value="7">Vấn đề 7: Nguyên tắc đoàn kết quốc tế</option>
+          <option value="8">Vấn đề 8: Vai trò &amp; chuẩn mực đạo đức cách mạng</option>
+          <option value="9">Vấn đề 9: Nội dung &amp; phương pháp xây dựng con người</option>
+        </select>
+        <select id="essayTypeFilter" class="select">
+          <option value="all">Tất cả dạng câu</option>
+          <option value="core">Chỉ 9 câu trọng tâm</option>
+          <option value="branch">Chỉ 11 câu tách nhánh</option>
+          <option value="unlearned">Chỉ câu chưa thuộc</option>
+        </select>
+        <input type="search" id="essaySearch" class="search-input" placeholder="Tìm từ khóa tự luận (vd: con đỉa, giặc nội xâm, vừa hồng vừa chuyên)..." />
+        <button id="btnToggleAllEssays" class="btn-outline">Mở tất cả dàn ý</button>
+      </div>
+
+      <div id="essayList" class="essay-list"></div>
+    </section>
   </main>
 
   <script src="data/questions.js"></script>
+  <script src="data/essays.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

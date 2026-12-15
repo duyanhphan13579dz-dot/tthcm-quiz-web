@@ -600,6 +600,137 @@ button {
 .muted { color: var(--muted); font-size: 13.5px; }
 .empty-state { text-align: center; padding: 40px 20px; }
 
+/* Essay Tab (9 Vấn đề) */
+.essay-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.essay-banner h2 { margin: 0 0 4px; font-size: 17px; }
+.essay-banner p { margin: 0; }
+.essay-progress-pill {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border: 1px solid var(--ok-border);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.essay-list { display: flex; flex-direction: column; gap: 14px; }
+.essay-card { padding: 18px 20px; }
+.essay-card.learned { border-left: 4px solid var(--ok-border); }
+.essay-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.essay-badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.badge-core {
+  background: var(--primary);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.badge-branch {
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.btn-learned {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 11px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.btn-learned.is-learned {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border-color: var(--ok-border);
+}
+.essay-question {
+  font-size: 16.5px;
+  font-weight: 700;
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+.essay-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.essay-draft {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  resize: vertical;
+  min-height: 82px;
+}
+.essay-body {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14.5px;
+}
+.essay-sec {
+  background: var(--surface-2);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.essay-sec h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--primary);
+}
+.essay-sec p { margin: 0; white-space: pre-line; }
+.essay-point {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-top: 8px;
+}
+.essay-point-title { font-weight: 700; margin-bottom: 4px; }
+.essay-evidence {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+  font-size: 13.5px;
+  color: var(--muted);
+  white-space: pre-line;
+}
+.kw-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.kw-chip {
+  background: var(--yellow-hi);
+  color: var(--yellow-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
 @media (max-width: 860px) {
   .practice-layout { grid-template-columns: 1fr; }
   .stats-strip { grid-template-columns: repeat(2, 1fr); }
