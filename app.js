@@ -650,9 +650,10 @@
   $('chkShowAns').addEventListener('change', () => renderStudy());
 
   // =========================================================================
-  // TAB 4: ESSAY (9 VẤN ĐỀ)
+  // TAB 4: ESSAY WORK TREE (Vấn đề -> Luận điểm -> Câu hỏi)
   // =========================================================================
   let essaysAllExpanded = false;
+  const collapsedIssues = {};
 
   const updateEssayProgress = () => {
     const done = ESSAYS.filter((e) => state.learnedEssays[e.id]).length;
@@ -672,7 +673,8 @@
       if (typeVal === 'unlearned' && state.learnedEssays[e.id]) return false;
       if (!qStr) return true;
       const hay = [
-        e.question, e.issueTitle, e.intro, e.practice, e.conclusion,
+        e.question, e.issueTitle, e.branchCode || '', e.branchTitle || '',
+        e.intro, e.practice, e.conclusion,
         ...(e.keywords || []),
         ...(e.points || []).map((p) => `${p.title} ${p.detail} ${p.evidence}`),
       ].join(' ').toLowerCase();
@@ -686,83 +688,110 @@
       return;
     }
 
-    const frag = document.createDocumentFragment();
+    // Group by Vấn đề (Level 1)
+    const groups = new Map();
     filtered.forEach((e) => {
-      const isLearned = !!state.learnedEssays[e.id];
-      const card = document.createElement('div');
-      card.className = `card essay-card${isLearned ? ' learned' : ''}`;
+      if (!groups.has(e.issue)) groups.set(e.issue, []);
+      groups.get(e.issue).push(e);
+    });
 
-      const pointsHtml = e.points.map((pt) => `
-        <div class="essay-point">
-          <div class="essay-point-title">${esc(pt.title)}</div>
-          <p>${esc(pt.detail)}</p>
-          ${pt.evidence ? `<div class="essay-evidence"><strong>Dẫn chứng / Trích dẫn:</strong> ${esc(pt.evidence)}</div>` : ''}
-        </div>
-      `).join('');
+    const frag = document.createDocumentFragment();
+    groups.forEach((items, issueNum) => {
+      const first = items[0];
+      const learnedInGroup = items.filter((x) => state.learnedEssays[x.id]).length;
+      const isCollapsed = !!collapsedIssues[issueNum] && !qStr && issueVal === 'all';
 
-      const kwHtml = (e.keywords || []).map((kw) => `<span class="kw-chip">${esc(kw)}</span>`).join('');
+      const issueBox = document.createElement('div');
+      issueBox.className = 'wt-issue';
 
-      card.innerHTML = `
-        <div class="essay-head">
-          <div class="essay-badges">
-            <span class="pill">Vấn đề ${e.issue} &bull; ${esc(e.chapter)}</span>
-            <span class="${e.type === 'core' ? 'badge-core' : 'badge-branch'}">${e.type === 'core' ? 'Câu trọng tâm' : 'Câu tách nhánh'}</span>
-          </div>
-          <button class="btn-learned${isLearned ? ' is-learned' : ''}">${isLearned ? '✓ Đã thuộc' : 'Đánh dấu đã thuộc'}</button>
+      const headBtn = document.createElement('button');
+      headBtn.className = 'wt-issue-head';
+      headBtn.innerHTML = `
+        <div class="wt-issue-title">
+          <span class="pill">${esc(first.chapter)}</span>
+          <strong>${esc(first.issueTitle)}</strong>
         </div>
-        <h3 class="essay-question">Câu ${e.id}. ${esc(e.question)}</h3>
-        <div class="essay-actions">
-          <button class="btn-primary btn-toggle-outline">${essaysAllExpanded ? 'Ẩn dàn ý' : 'Xem dàn ý chi tiết'}</button>
-          <button class="btn-outline btn-toggle-draft">✏️ Tự nháp dàn ý</button>
-        </div>
-        <textarea class="essay-draft hidden" placeholder="Tự gõ nhanh các luận điểm chính, trích dẫn và ý liên hệ bản thân trước khi mở đáp án..."></textarea>
-        <div class="essay-body${essaysAllExpanded ? '' : ' hidden'}">
-          <div class="essay-sec">
-            <h4>1. Mở bài gợi ý</h4>
-            <p>${esc(e.intro)}</p>
-          </div>
-          <div class="essay-sec">
-            <h4>2. Thân bài (Luận điểm &amp; Dẫn chứng – 2 điểm)</h4>
-            ${pointsHtml}
-          </div>
-          <div class="essay-sec">
-            <h4>3. Liên hệ thực tiễn &amp; Bản thân sinh viên (2 điểm)</h4>
-            <p>${esc(e.practice)}</p>
-          </div>
-          <div class="essay-sec">
-            <h4>4. Kết luận</h4>
-            <p>${esc(e.conclusion)}</p>
-          </div>
-          <div class="essay-sec">
-            <h4>🔑 Từ khóa chốt ý cần thuộc lòng</h4>
-            <div class="kw-list">${kwHtml}</div>
-          </div>
+        <div class="wt-issue-meta">
+          <span>Đã thuộc ${learnedInGroup}/${items.length}</span>
+          <span>${isCollapsed ? '▸' : '▾'}</span>
         </div>
       `;
 
-      const bodyEl = card.querySelector('.essay-body');
-      const toggleBtn = card.querySelector('.btn-toggle-outline');
-      toggleBtn.addEventListener('click', () => {
-        const isHidden = bodyEl.classList.toggle('hidden');
-        toggleBtn.textContent = isHidden ? 'Xem dàn ý chi tiết' : 'Ẩn dàn ý';
+      const branchesEl = document.createElement('div');
+      branchesEl.className = `wt-branches${isCollapsed ? ' hidden' : ''}`;
+
+      headBtn.addEventListener('click', () => {
+        collapsedIssues[issueNum] = !branchesEl.classList.contains('hidden');
+        branchesEl.classList.toggle('hidden');
+        headBtn.querySelector('.wt-issue-meta span:last-child').textContent =
+          branchesEl.classList.contains('hidden') ? '▸' : '▾';
       });
 
-      const draftEl = card.querySelector('.essay-draft');
-      card.querySelector('.btn-toggle-draft').addEventListener('click', () => {
-        draftEl.classList.toggle('hidden');
-        if (!draftEl.classList.contains('hidden')) draftEl.focus();
+      items.forEach((e) => {
+        const isLearned = !!state.learnedEssays[e.id];
+        const node = document.createElement('div');
+        node.className = `wt-branch-node${isLearned ? ' learned' : ''}`;
+
+        const pointsHtml = e.points.map((pt) => `
+          <div class="essay-point">
+            <div class="essay-point-title">${esc(pt.title)}</div>
+            <p>${esc(pt.detail)}</p>
+            ${pt.evidence ? `<div class="essay-evidence"><strong>Dẫn chứng / Trích dẫn:</strong> ${esc(pt.evidence)}</div>` : ''}
+          </div>
+        `).join('');
+        const kwHtml = (e.keywords || []).map((kw) => `<span class="kw-chip">${esc(kw)}</span>`).join('');
+
+        node.innerHTML = `
+          <div class="wt-branch-label">
+            <div class="essay-badges">
+              <span class="${e.type === 'core' ? 'badge-core' : 'badge-branch'}">${esc(e.branchCode || (e.type === 'core' ? 'Tổng hợp' : 'Luận điểm'))}</span>
+              <span class="wt-branch-title-text">${esc(e.branchTitle || '')}</span>
+            </div>
+            <button class="btn-learned${isLearned ? ' is-learned' : ''}">${isLearned ? '✓ Đã thuộc' : 'Đánh dấu đã thuộc'}</button>
+          </div>
+          <h3 class="essay-question">Câu ${e.id}. ${esc(e.question)}</h3>
+          <div class="essay-actions">
+            <button class="btn-primary btn-toggle-outline">${essaysAllExpanded ? 'Ẩn dàn ý' : 'Xem dàn ý chi tiết'}</button>
+            <button class="btn-outline btn-toggle-draft">✏️ Tự nháp dàn ý</button>
+          </div>
+          <textarea class="essay-draft hidden" placeholder="Tự gõ nhanh các luận điểm chính, trích dẫn và ý liên hệ bản thân trước khi mở đáp án..."></textarea>
+          <div class="essay-body${essaysAllExpanded ? '' : ' hidden'}">
+            <div class="essay-sec"><h4>1. Mở bài gợi ý</h4><p>${esc(e.intro)}</p></div>
+            <div class="essay-sec"><h4>2. Thân bài (Luận điểm &amp; Dẫn chứng)</h4>${pointsHtml}</div>
+            <div class="essay-sec"><h4>3. Liên hệ thực tiễn &amp; Bản thân sinh viên</h4><p>${esc(e.practice)}</p></div>
+            <div class="essay-sec"><h4>4. Kết luận</h4><p>${esc(e.conclusion)}</p></div>
+            <div class="essay-sec"><h4>🔑 Từ khóa chốt ý</h4><div class="kw-list">${kwHtml}</div></div>
+          </div>
+        `;
+
+        const bodyEl = node.querySelector('.essay-body');
+        const toggleBtn = node.querySelector('.btn-toggle-outline');
+        toggleBtn.addEventListener('click', () => {
+          const isHidden = bodyEl.classList.toggle('hidden');
+          toggleBtn.textContent = isHidden ? 'Xem dàn ý chi tiết' : 'Ẩn dàn ý';
+        });
+
+        const draftEl = node.querySelector('.essay-draft');
+        node.querySelector('.btn-toggle-draft').addEventListener('click', () => {
+          draftEl.classList.toggle('hidden');
+          if (!draftEl.classList.contains('hidden')) draftEl.focus();
+        });
+
+        node.querySelector('.btn-learned').addEventListener('click', () => {
+          if (state.learnedEssays[e.id]) delete state.learnedEssays[e.id];
+          else state.learnedEssays[e.id] = true;
+          saveState();
+          renderEssays();
+        });
+
+        branchesEl.appendChild(node);
       });
 
-      const learnBtn = card.querySelector('.btn-learned');
-      learnBtn.addEventListener('click', () => {
-        if (state.learnedEssays[e.id]) delete state.learnedEssays[e.id];
-        else state.learnedEssays[e.id] = true;
-        saveState();
-        renderEssays();
-      });
-
-      frag.appendChild(card);
+      issueBox.appendChild(headBtn);
+      issueBox.appendChild(branchesEl);
+      frag.appendChild(issueBox);
     });
+
     listEl.appendChild(frag);
   };
 
