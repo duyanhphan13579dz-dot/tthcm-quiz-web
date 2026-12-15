@@ -1,6 +1,7 @@
 (() => {
   const QUESTIONS = window.TTHCM_QUESTIONS || [];
   const ESSAYS = window.TTHCM_ESSAYS || [];
+  const NINE_ISSUES = window.TTHCM_NINE_ISSUES || [];
   const LETTERS = ['A', 'B', 'C', 'D'];
   const STORAGE_KEY = 'tthcm_quiz_state_v1';
 
@@ -105,6 +106,7 @@
       document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${activeTab}`));
       if (activeTab === 'study') renderStudy();
       if (activeTab === 'essay') renderEssays();
+      if (activeTab === 'knowledge') renderKnowledge();
     });
   });
 
@@ -803,6 +805,104 @@
     $('btnToggleAllEssays').textContent = essaysAllExpanded ? 'Thu gọn tất cả' : 'Mở tất cả dàn ý';
     renderEssays();
   });
+
+  // =========================================================================
+  // TAB 5: TỔNG ÔN KIẾN THỨC 9 VẤN ĐỀ
+  // =========================================================================
+  let selectedKnowledgeIssue = 'all';
+
+  const renderKnowledgePills = () => {
+    const box = $('knowledgePills');
+    box.innerHTML = '';
+    const mkPill = (val, label) => {
+      const b = document.createElement('button');
+      b.className = `kpill${selectedKnowledgeIssue === val ? ' active' : ''}`;
+      b.textContent = label;
+      b.addEventListener('click', () => {
+        selectedKnowledgeIssue = val;
+        renderKnowledge();
+      });
+      return b;
+    };
+    box.appendChild(mkPill('all', 'Tất cả (9)'));
+    NINE_ISSUES.forEach((it) => box.appendChild(mkPill(String(it.issue), `VĐ ${it.issue}`)));
+  };
+
+  const renderKnowledge = () => {
+    renderKnowledgePills();
+    const qStr = $('knowledgeSearch').value.trim().toLowerCase();
+    const filtered = NINE_ISSUES.filter((it) => {
+      if (selectedKnowledgeIssue !== 'all' && String(it.issue) !== selectedKnowledgeIssue) return false;
+      if (!qStr) return true;
+      const hay = [
+        it.title, it.chapter, it.prompt, it.intro, it.conclusion, it.keywords,
+        ...(it.practice || []),
+        ...(it.arguments || []).flatMap((a) => [a.heading, ...(a.paragraphs || [])]),
+      ].join(' ').toLowerCase();
+      return hay.includes(qStr);
+    });
+
+    const listEl = $('knowledgeList');
+    listEl.innerHTML = '';
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="card empty-state"><p>Không tìm thấy nội dung phù hợp trong 9 vấn đề.</p></div>';
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    filtered.forEach((it) => {
+      const card = document.createElement('article');
+      card.className = 'card k-card';
+
+      const argsHtml = (it.arguments || []).map((a) => `
+        <div class="k-arg">
+          <div class="k-arg-head">${esc(a.heading)}</div>
+          ${(a.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('')}
+        </div>
+      `).join('');
+
+      const practiceHtml = (it.practice || []).map((p) => `<p class="k-para">${esc(p)}</p>`).join('');
+
+      card.innerHTML = `
+        <div class="k-card-head">
+          <div>
+            <span class="pill">Vấn đề ${it.issue} &bull; ${esc(it.chapter)}</span>
+            <h3 class="k-card-title">${esc(it.title)}</h3>
+          </div>
+          <button class="btn-outline btn-jump-essay">✍️ Luyện tự luận VĐ ${it.issue} &rarr;</button>
+        </div>
+        ${it.prompt ? `<div class="k-prompt"><strong>Dạng câu hỏi thường gặp:</strong> ${esc(it.prompt)}</div>` : ''}
+        <div class="k-section">
+          <h4 class="k-section-title">1. Mở bài chuẩn</h4>
+          <p class="k-para">${esc(it.intro)}</p>
+        </div>
+        <div class="k-section">
+          <h4 class="k-section-title">2. Thân bài — Luận điểm &amp; Nội dung chi tiết</h4>
+          ${argsHtml}
+        </div>
+        <div class="k-section">
+          <h4 class="k-section-title">3. Liên hệ thực tiễn &amp; Bản thân sinh viên (2 điểm)</h4>
+          ${practiceHtml}
+        </div>
+        <div class="k-section">
+          <h4 class="k-section-title">4. Kết luận chuẩn</h4>
+          <p class="k-para">${esc(it.conclusion)}</p>
+        </div>
+        ${it.keywords ? `<div class="k-section"><div class="k-keywords">🔑 Từ khóa chốt ý: ${esc(it.keywords)}</div></div>` : ''}
+      `;
+
+      card.querySelector('.btn-jump-essay').addEventListener('click', () => {
+        $('essayIssueFilter').value = String(it.issue);
+        document.querySelector('.tab[data-tab="essay"]').click();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      frag.appendChild(card);
+    });
+    listEl.appendChild(frag);
+  };
+
+  $('knowledgeSearch').addEventListener('input', renderKnowledge);
 
   // Init
   renderStats();

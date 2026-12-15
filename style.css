@@ -876,6 +876,97 @@ button {
   color: var(--text);
 }
 
+/* Tab 5: Tổng ôn 9 Vấn đề */
+.knowledge-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.kpill {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.kpill:hover { background: var(--surface-2); }
+.kpill.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.knowledge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.k-card {
+  padding: 22px 24px;
+}
+.k-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--primary-soft);
+  margin-bottom: 14px;
+}
+.k-card-title {
+  margin: 6px 0 0;
+  font-size: 17.5px;
+  color: var(--primary);
+  line-height: 1.4;
+}
+.k-prompt {
+  background: var(--primary-soft);
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 14.5px;
+}
+.k-section {
+  margin-top: 14px;
+}
+.k-section-title {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.k-arg {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.k-arg-head {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+.k-arg p, .k-para {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+.k-arg p:last-child, .k-para:last-child { margin-bottom: 0; }
+.k-keywords {
+  background: var(--yellow-hi);
+  color: var(--yellow-text);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 @media (max-width: 860px) {
   .practice-layout { grid-template-columns: 1fr; }
   .stats-strip { grid-template-columns: repeat(2, 1fr); }

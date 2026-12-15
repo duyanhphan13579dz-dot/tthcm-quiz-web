@@ -26,7 +26,8 @@
       <button class="tab active" data-tab="practice" role="tab">📝 Luyện tập</button>
       <button class="tab" data-tab="exam" role="tab">⏱️ Thi thử</button>
       <button class="tab" data-tab="study" role="tab">📖 Ôn nhanh &amp; Tra cứu</button>
-      <button class="tab" data-tab="essay" role="tab">✍️ Tự luận (9 Vấn đề)</button>
+      <button class="tab" data-tab="essay" role="tab">✍️ Tự luận (Work Tree)</button>
+      <button class="tab" data-tab="knowledge" role="tab">📚 Tổng ôn 9 Vấn đề</button>
     </nav>
   </header>
 
@@ -229,10 +230,28 @@
 
       <div id="essayList" class="essay-list"></div>
     </section>
+
+    <!-- TAB 5: TỔNG ÔN KIẾN THỨC 9 VẤN ĐỀ -->
+    <section id="tab-knowledge" class="tab-panel">
+      <div class="card essay-banner">
+        <div>
+          <h2>📚 Tổng ôn kiến thức chi tiết 9 Vấn đề trọng tâm</h2>
+          <p class="muted">Nội dung đầy đủ kèm toàn bộ luận điểm, dẫn chứng, liên hệ thực tiễn &amp; từ khóa chốt ý trích trực tiếp từ <strong>TTHCM 9 Vấn đề.docx</strong>.</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div id="knowledgePills" class="knowledge-pills"></div>
+        <input type="search" id="knowledgeSearch" class="search-input" placeholder="Tìm nhanh trong 9 vấn đề (vd: Vécxây, con đỉa, giặc nội xâm, bốn mùa)..." />
+      </div>
+
+      <div id="knowledgeList" class="knowledge-list"></div>
+    </section>
   </main>
 
   <script src="data/questions.js"></script>
   <script src="data/essays.js"></script>
+  <script src="data/nine_issues.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
