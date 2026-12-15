@@ -72,20 +72,23 @@
   const renderStats = () => {
     const entries = Object.entries(state.answers);
     const done = entries.length;
+    const coreTotal = QUESTIONS.filter((q) => q.isCore).length;
+    let coreDone = 0;
     let correct = 0;
     let wrong = 0;
     for (const [idStr, chosen] of entries) {
       const q = byId.get(Number(idStr));
       if (!q) continue;
+      if (q.isCore) coreDone++;
       if (chosen === q.ans) correct++;
       else wrong++;
     }
     const acc = done ? Math.round((correct / done) * 100) : 0;
     const starCount = Object.keys(state.starred).length;
+    $('statCore').textContent = `${coreDone} / ${coreTotal}`;
     $('statDone').textContent = `${done} / ${QUESTIONS.length}`;
     $('statAcc').textContent = `${acc}%`;
-    $('statWrong').textContent = String(wrong);
-    $('statStar').textContent = String(starCount);
+    $('statWrong').textContent = `${wrong} / ⭐ ${starCount}`;
   };
 
   $('btnReset').addEventListener('click', () => {
@@ -129,11 +132,12 @@
     const prevId = keepCurrentId && practiceList[practiceIdx] ? practiceList[practiceIdx].id : null;
     const filter = $('practiceFilter').value;
     let list = QUESTIONS.filter((q) => {
+      if (filter === 'core') return q.isCore;
       if (filter === 'all') return true;
-      if (filter.startsWith('part-')) return q.part === Number(filter.split('-')[1]);
+      if (filter.startsWith('ch-')) return q.chapter === Number(filter.split('-')[1]);
       if (filter === 'wrong') return state.answers[q.id] !== undefined && state.answers[q.id] !== q.ans;
       if (filter === 'starred') return !!state.starred[q.id];
-      if (filter === 'unanswered') return state.answers[q.id] === undefined;
+      if (filter === 'unanswered-core') return q.isCore && state.answers[q.id] === undefined;
       return true;
     });
     if ($('chkShuffle').checked) list = shuffleArr(list);
@@ -177,7 +181,8 @@
     const isAnswered = chosen !== undefined;
 
     $('pCounter').textContent = `Câu ${q.id} (${practiceIdx + 1}/${practiceList.length})`;
-    $('pSection').textContent = q.section ? `${q.partName} • ${q.section}` : q.partName;
+    const coreTag = q.isCore ? '★ Trọng tâm • ' : '';
+    $('pSection').textContent = `${coreTag}${q.chapterName}`;
 
     const starBtn = $('btnStar');
     const isStarred = !!state.starred[q.id];
@@ -300,8 +305,9 @@
     if (examTimerId) { clearInterval(examTimerId); examTimerId = null; }
   };
 
-  const pickTwoDistinctEssays = () => {
-    const pool = shuffleArr(ESSAYS.filter((e) => e.type === 'core'));
+  const pickTwoDistinctEssays = (coreOnly = false) => {
+    const CORE_ISSUES = new Set([2, 3, 6, 7, 8, 9]);
+    const pool = shuffleArr(ESSAYS.filter((e) => e.type === 'core' && (!coreOnly || CORE_ISSUES.has(e.issue))));
     const picked = [];
     const usedIssues = new Set();
     for (const e of pool) {
@@ -336,9 +342,23 @@
 
   const startExam = (mode, count, minutes) => {
     stopTimer();
-    examMode = mode;
-    examQs = shuffleArr(QUESTIONS).slice(0, Math.min(count, QUESTIONS.length));
-    examEssays = mode === 'full' ? pickTwoDistinctEssays() : [];
+    const isFull = mode === 'full' || mode === 'full-core';
+    examMode = isFull ? 'full' : 'mcq';
+    if (mode === 'full-core') {
+      // 80% Core Chapters (2,3,5,6 -> 16 Qs) + 20% Other Chapters (1,4 -> 4 Qs)
+      const coreCount = Math.round(count * 0.8);
+      const otherCount = count - coreCount;
+      const corePick = shuffleArr(QUESTIONS.filter((q) => q.isCore)).slice(0, coreCount);
+      const otherPick = shuffleArr(QUESTIONS.filter((q) => !q.isCore)).slice(0, otherCount);
+      examQs = shuffleArr([...corePick, ...otherPick]);
+      examEssays = pickTwoDistinctEssays(true);
+    } else if (mode === 'mcq-core') {
+      examQs = shuffleArr(QUESTIONS.filter((q) => q.isCore)).slice(0, Math.min(count, QUESTIONS.length));
+      examEssays = [];
+    } else {
+      examQs = shuffleArr(QUESTIONS).slice(0, Math.min(count, QUESTIONS.length));
+      examEssays = mode === 'full' ? pickTwoDistinctEssays(false) : [];
+    }
     examChoices = {};
     examEssayDrafts = {};
     examEssayScores = {};
@@ -353,7 +373,7 @@
     const listEl = $('examList');
     listEl.innerHTML = '';
 
-    if (mode === 'full') {
+    if (examMode === 'full') {
       const h1 = document.createElement('div');
       h1.className = 'exam-part-title';
       h1.textContent = 'PHẦN I: TRẮC NGHIỆM (6,0 điểm — 20 câu, 0,3 điểm/câu • Khuyến nghị 15–20 phút)';
@@ -386,7 +406,7 @@
       listEl.appendChild(card);
     });
 
-    if (mode === 'full' && examEssays.length) {
+    if (examMode === 'full' && examEssays.length) {
       const h2 = document.createElement('div');
       h2.className = 'exam-part-title';
       h2.textContent = 'PHẦN II: TỰ LUẬN (4,0 điểm — 2 câu, 2,0 điểm/câu • Khuyến nghị 45–50 phút)';
@@ -612,7 +632,8 @@
     const showAns = $('chkShowAns').checked;
 
     const filtered = QUESTIONS.filter((q) => {
-      if (partVal !== 'all' && q.part !== Number(partVal)) return false;
+      if (partVal === 'core' && !q.isCore) return false;
+      if (partVal.startsWith('ch-') && q.chapter !== Number(partVal.split('-')[1])) return false;
       if (!qStr) return true;
       return q.q.toLowerCase().includes(qStr) || q.opts.some((o) => o.toLowerCase().includes(qStr));
     });
