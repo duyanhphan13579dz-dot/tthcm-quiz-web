@@ -43,7 +43,11 @@
         </button>
         <button class="tab" data-tab="knowledge" role="tab">
           <span class="tab-ico">🎧</span>
-          <span class="tab-lbl">9 Vấn đề</span>
+          <span class="tab-lbl">9 VĐ</span>
+        </button>
+        <button class="tab" data-tab="roadmap" role="tab">
+          <span class="tab-ico">📅</span>
+          <span class="tab-lbl">Lộ trình</span>
         </button>
       </nav>
 
@@ -298,11 +302,35 @@
 
       <div id="knowledgeList" class="knowledge-list"></div>
     </section>
+
+    <!-- ================= TAB 6: LỘ TRÌNH CHỐT A (25/12) ================= -->
+    <section id="tab-roadmap" class="tab-panel">
+      <div class="card roadmap-hero">
+        <div class="roadmap-hero-top">
+          <div>
+            <span class="setup-badge" id="rmCountdown">🎯 Ngày thi: 25/12/2026</span>
+            <h2>Lộ trình Chốt Điểm A (≥ 8,0 cuối kỳ)</h2>
+            <p class="muted">Quá trình đã có <strong>3,75 / 4,0</strong> (CC 9.0 • KT 10 • TL 9.0) &rarr; Thi cuối kỳ <strong>≥ 8,0đ</strong> là tổng kết <strong>≥ 8,55 (A)</strong>.</p>
+          </div>
+          <div class="essay-progress-pill" id="rmProgressPill">0 / 34 mục</div>
+        </div>
+        <div class="progress-track rm-track" aria-hidden="true">
+          <div id="rmProgressFill" class="progress-fill"></div>
+        </div>
+        <div class="rm-formula-row">
+          <span class="rm-formula-chip">📝 Trắc nghiệm (6đ): <strong>18–19/20 câu</strong> (5,4–5,7đ)</span>
+          <span class="rm-formula-chip">✍️ Tự luận (4đ): <strong>2,7–3,0/4đ</strong> (9 VĐ Ch.1,3,4,5,6)</span>
+        </div>
+      </div>
+
+      <div id="roadmapList" class="roadmap-list"></div>
+    </section>
   </main>
 
   <script src="data/questions.js"></script>
   <script src="data/essays.js"></script>
   <script src="data/nine_issues.js"></script>
+  <script src="data/roadmap.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

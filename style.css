@@ -172,12 +172,12 @@ button {
   bottom: 0;
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   background: var(--glass);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-top: 1px solid var(--border);
-  padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+  padding: 4px 2px calc(4px + env(safe-area-inset-bottom, 0px));
   box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
 }
 
@@ -195,8 +195,8 @@ button {
   transition: color 0.15s, background 0.15s;
 }
 
-.tab-ico { font-size: 19px; line-height: 1.1; }
-.tab-lbl { font-size: 11px; font-weight: 600; white-space: nowrap; }
+.tab-ico { font-size: 18px; line-height: 1.1; }
+.tab-lbl { font-size: 10px; font-weight: 600; white-space: nowrap; }
 
 .tab.active {
   color: var(--primary);
@@ -1038,6 +1038,107 @@ button {
 .empty-state { text-align: center; padding: 36px 16px; }
 .empty-ico { font-size: 36px; margin-bottom: 8px; }
 .empty-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+/* ================= TAB 6: ROADMAP ================= */
+.roadmap-hero {
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, var(--surface) 0%, var(--primary-soft) 100%);
+}
+.roadmap-hero h2 { margin: 4px 0; font-size: 17px; color: var(--primary); }
+.roadmap-hero p { margin: 0; }
+.roadmap-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rm-track { margin: 12px 0 10px; height: 7px; }
+.rm-formula-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.rm-formula-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+
+.roadmap-list { display: flex; flex-direction: column; gap: 10px; }
+.rm-day {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.rm-day.is-today { border-color: var(--primary); box-shadow: 0 4px 16px rgba(163, 29, 29, 0.12); }
+.rm-day.is-done { border-color: var(--ok-border); }
+.rm-day-head {
+  width: 100%;
+  background: var(--surface-2);
+  border: none;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  color: var(--text);
+}
+.rm-day.is-today .rm-day-head { background: var(--primary-soft); }
+.rm-day.is-done .rm-day-head { background: var(--ok-bg); }
+.rm-day-head-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rm-day-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rm-today-tag {
+  background: var(--primary);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+.rm-day-title { font-size: 14.5px; font-weight: 700; line-height: 1.35; }
+.rm-day-count { font-size: 12.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+.rm-tasks {
+  padding: 10px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rm-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.rm-task.checked { opacity: 0.72; background: var(--ok-bg); border-color: var(--ok-border); }
+.rm-task input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--ok-border);
+  cursor: pointer;
+}
+.rm-task-body { flex: 1; min-width: 0; font-size: 14px; line-height: 1.45; }
+.rm-task.checked .rm-task-body { text-decoration: line-through; }
+.rm-action-btn {
+  flex-shrink: 0;
+  background: var(--surface);
+  color: var(--primary);
+  border: 1px solid rgba(163, 29, 29, 0.35);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.rm-action-btn:active { transform: scale(0.96); }
 
 /* ==========================================================================
    DESKTOP ENHANCEMENTS (>= 900px)

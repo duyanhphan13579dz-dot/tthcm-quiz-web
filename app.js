@@ -2,10 +2,11 @@
   const QUESTIONS = window.TTHCM_QUESTIONS || [];
   const ESSAYS = window.TTHCM_ESSAYS || [];
   const NINE_ISSUES = window.TTHCM_NINE_ISSUES || [];
+  const ROADMAP = window.TTHCM_ROADMAP || { examDate: '2026-12-25', days: [] };
   const LETTERS = ['A', 'B', 'C', 'D'];
   const STORAGE_KEY = 'tthcm_quiz_state_v1';
 
-  // Persistent state: { answers, starred, learnedEssays, theme }
+  // Persistent state: { answers, starred, learnedEssays, roadmapChecks, theme }
   const loadState = () => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -15,11 +16,12 @@
           answers: parsed.answers || {},
           starred: parsed.starred || {},
           learnedEssays: parsed.learnedEssays || {},
+          roadmapChecks: parsed.roadmapChecks || {},
           theme: parsed.theme || 'light',
         };
       }
     } catch (_) {}
-    return { answers: {}, starred: {}, learnedEssays: {}, theme: 'light' };
+    return { answers: {}, starred: {}, learnedEssays: {}, roadmapChecks: {}, theme: 'light' };
   };
 
   const state = loadState();
@@ -140,6 +142,7 @@
       if (activeTab === 'study') renderStudy();
       if (activeTab === 'essay') renderEssays();
       if (activeTab === 'knowledge') renderKnowledge();
+      if (activeTab === 'roadmap') renderRoadmap();
     });
   });
 
@@ -1005,6 +1008,115 @@
   };
 
   $('knowledgeSearch').addEventListener('input', renderKnowledge);
+
+  // =========================================================================
+  // TAB 6: INTERACTIVE ROADMAP (TO 25/12/2026)
+  // =========================================================================
+  const getTodayIso = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
+  const openTabWithAction = (action) => {
+    if (!action || !action.tab) return;
+    if (action.tab === 'practice' && action.filter) {
+      $('practiceFilter').value = action.filter;
+      rebuildPracticeList(false);
+    } else if (action.tab === 'essay' && action.issue) {
+      $('essayIssueFilter').value = String(action.issue);
+    } else if (action.tab === 'knowledge' && action.issue) {
+      selectedKnowledgeIssue = String(action.issue);
+    }
+    const tabBtn = document.querySelector(`.tab[data-tab="${action.tab}"]`);
+    if (tabBtn) tabBtn.click();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const renderRoadmap = () => {
+    const days = ROADMAP.days || [];
+    const todayIso = getTodayIso();
+
+    // Countdown badge
+    const examMs = new Date(`${ROADMAP.examDate}T00:00:00`).getTime();
+    const todayMs = new Date(`${todayIso}T00:00:00`).getTime();
+    const diffDays = Math.ceil((examMs - todayMs) / (1000 * 60 * 60 * 24));
+    let cdText = '🎯 Ngày thi: 25/12/2026';
+    if (diffDays > 0) cdText = `⏳ Còn ${diffDays} ngày nữa đến ngày thi 25/12`;
+    else if (diffDays === 0) cdText = '🔥 HÔM NAY LÀ NGÀY THI 25/12 — BÌNH TĨNH CHỐT A!';
+    else cdText = '✅ Đã qua ngày thi 25/12/2026';
+    $('rmCountdown').textContent = cdText;
+
+    // Progress calculation
+    const allTasks = days.flatMap((d) => d.tasks);
+    const doneTasks = allTasks.filter((t) => state.roadmapChecks[t.id]).length;
+    const pct = allTasks.length ? Math.round((doneTasks / allTasks.length) * 100) : 0;
+    $('rmProgressPill').textContent = `${doneTasks} / ${allTasks.length} mục (${pct}%)`;
+    $('rmProgressFill').style.width = `${pct}%`;
+
+    const listEl = $('roadmapList');
+    listEl.innerHTML = '';
+    const frag = document.createDocumentFragment();
+
+    days.forEach((day) => {
+      const isToday = day.date === todayIso;
+      const doneInDay = day.tasks.filter((t) => state.roadmapChecks[t.id]).length;
+      const isAllDone = doneInDay === day.tasks.length && day.tasks.length > 0;
+
+      const box = document.createElement('div');
+      box.className = `rm-day${isToday ? ' is-today' : ''}${isAllDone ? ' is-done' : ''}`;
+
+      const head = document.createElement('button');
+      head.className = 'rm-day-head';
+      head.innerHTML = `
+        <div class="rm-day-head-left">
+          <div class="rm-day-badges">
+            <span class="pill">${esc(day.label)}</span>
+            ${isToday ? '<span class="rm-today-tag">Hôm nay</span>' : ''}
+            ${isAllDone ? '<span class="badge-core" style="background:var(--ok-border)">✓ Xong</span>' : ''}
+          </div>
+          <span class="rm-day-title">${esc(day.title)}</span>
+        </div>
+        <span class="rm-day-count">${doneInDay}/${day.tasks.length}</span>
+      `;
+
+      const tasksEl = document.createElement('div');
+      tasksEl.className = 'rm-tasks';
+
+      head.addEventListener('click', () => {
+        tasksEl.classList.toggle('hidden');
+      });
+
+      day.tasks.forEach((t) => {
+        const checked = !!state.roadmapChecks[t.id];
+        const row = document.createElement('div');
+        row.className = `rm-task${checked ? ' checked' : ''}`;
+        row.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} aria-label="Đánh dấu hoàn thành" />
+          <div class="rm-task-body">${esc(t.text)}</div>
+          ${t.action ? `<button type="button" class="rm-action-btn">${esc(t.action.label)} &rarr;</button>` : ''}
+        `;
+        row.querySelector('input').addEventListener('change', (ev) => {
+          if (ev.target.checked) state.roadmapChecks[t.id] = true;
+          else delete state.roadmapChecks[t.id];
+          saveState();
+          renderRoadmap();
+        });
+        if (t.action) {
+          row.querySelector('.rm-action-btn').addEventListener('click', () => openTabWithAction(t.action));
+        }
+        tasksEl.appendChild(row);
+      });
+
+      box.appendChild(head);
+      box.appendChild(tasksEl);
+      frag.appendChild(box);
+    });
+
+    listEl.appendChild(frag);
+  };
 
   // Init
   renderStats();
