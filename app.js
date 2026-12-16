@@ -58,26 +58,31 @@
     const numStr = String(issueNum).padStart(2, '0');
     const wrap = document.createElement('div');
     wrap.className = 'audio-bar';
+    const speeds = [1, 1.25, 1.5, 1.75];
+    const pillsHtml = speeds.map((s) =>
+      `<button type="button" class="speed-pill${s === 1 ? ' active' : ''}" data-rate="${s}">${s}x</button>`
+    ).join('');
     wrap.innerHTML = `
-      <span class="audio-bar-label">🎧 Nghe Vấn đề ${issueNum}</span>
+      <div class="audio-top-row">
+        <span class="audio-bar-label">🎧 Nghe Vấn đề ${issueNum}</span>
+        <div class="speed-pills" role="group" aria-label="Tốc độ đọc">${pillsHtml}</div>
+      </div>
       <audio controls preload="none" src="audio/VD${numStr}.mp3"></audio>
-      <select class="audio-speed" title="Tốc độ đọc">
-        <option value="1">1.0x</option>
-        <option value="1.25">1.25x</option>
-        <option value="1.5">1.5x</option>
-        <option value="1.75">1.75x</option>
-      </select>
     `;
     const audioEl = wrap.querySelector('audio');
-    const speedEl = wrap.querySelector('.audio-speed');
-    speedEl.addEventListener('change', () => {
-      audioEl.playbackRate = Number(speedEl.value);
+    let curRate = 1;
+    wrap.querySelectorAll('.speed-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        curRate = Number(btn.dataset.rate);
+        audioEl.playbackRate = curRate;
+        wrap.querySelectorAll('.speed-pill').forEach((b) => b.classList.toggle('active', b === btn));
+      });
     });
     audioEl.addEventListener('play', () => {
       document.querySelectorAll('audio').forEach((other) => {
         if (other !== audioEl && !other.paused) other.pause();
       });
-      audioEl.playbackRate = Number(speedEl.value);
+      audioEl.playbackRate = curRate;
     });
     return wrap;
   };
@@ -184,6 +189,7 @@
       b.addEventListener('click', () => {
         practiceIdx = idx;
         renderPractice();
+        closeMobileMap();
       });
       frag.appendChild(b);
     });
@@ -206,6 +212,9 @@
 
     $('pCounter').textContent = `Câu ${q.id} (${practiceIdx + 1}/${practiceList.length})`;
     $('pSection').textContent = q.chapterName;
+    const pct = practiceList.length ? Math.round(((practiceIdx + 1) / practiceList.length) * 100) : 0;
+    const fillEl = $('practiceProgressFill');
+    if (fillEl) fillEl.style.width = `${pct}%`;
 
     const starBtn = $('btnStar');
     const isStarred = !!state.starred[q.id];
@@ -285,9 +294,25 @@
     $('practiceFilter').value = 'all';
     rebuildPracticeList(false);
   });
+  const openMobileMap = () => {
+    $('qMapPanel').classList.add('sheet-open');
+    $('qMapBackdrop').classList.remove('hidden');
+  };
+  const closeMobileMap = () => {
+    $('qMapPanel').classList.remove('sheet-open');
+    $('qMapBackdrop').classList.add('hidden');
+  };
+
   $('btnToggleMap').addEventListener('click', () => {
-    $('practiceLayout').classList.toggle('map-hidden');
+    if (window.innerWidth < 900) {
+      if ($('qMapPanel').classList.contains('sheet-open')) closeMobileMap();
+      else openMobileMap();
+    } else {
+      $('practiceLayout').classList.toggle('map-hidden');
+    }
   });
+  $('btnCloseMap').addEventListener('click', closeMobileMap);
+  $('qMapBackdrop').addEventListener('click', closeMobileMap);
 
   const resetMcqProgress = () => {
     const filter = $('practiceFilter').value;

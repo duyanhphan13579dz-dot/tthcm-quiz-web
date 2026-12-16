@@ -2,63 +2,83 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#9e1b1b" />
-  <title>Ôn Thi Trắc Nghiệm Tư Tưởng Hồ Chí Minh (682 câu)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#a31d1d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Ôn Thi Tư Tưởng Hồ Chí Minh — 682 TN &amp; 9 Vấn Đề</title>
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
   <link rel="apple-touch-icon" href="assets/logo.svg" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
+  <!-- TOP APP BAR -->
+  <header class="app-header">
+    <div class="header-inner">
       <div class="brand">
-        <img src="assets/logo.svg" alt="Logo Ôn thi TTHCM" class="brand-logo" width="44" height="44" />
-        <div>
-          <h1>Trắc Nghiệm &amp; Tự Luận Tư Tưởng Hồ Chí Minh</h1>
-          <p class="subtitle">682 câu trắc nghiệm &bull; 33 câu tự luận (Work Tree 9 vấn đề) &bull; Thi thử 75p &bull; Tra cứu</p>
+        <img src="assets/logo.svg" alt="Logo TTHCM" class="brand-logo" width="38" height="38" />
+        <div class="brand-text">
+          <h1>Ôn Thi TTHCM</h1>
+          <p class="subtitle">682 trắc nghiệm &bull; 9 vấn đề &bull; Audio &bull; Thi 75p</p>
         </div>
       </div>
-      <div class="topbar-actions">
-        <button id="btnTheme" class="btn-icon" title="Chuyển chế độ Sáng/Tối" aria-label="Chuyển giao diện">🌙</button>
-        <button id="btnReset" class="btn-ghost" title="Xóa lịch sử đã làm">Đặt lại tiến độ</button>
+
+      <!-- Desktop inline navigation (same buttons become bottom nav on mobile via CSS) -->
+      <nav class="app-nav" role="tablist" aria-label="Điều hướng chính">
+        <button class="tab active" data-tab="practice" role="tab">
+          <span class="tab-ico">📝</span>
+          <span class="tab-lbl">Luyện tập</span>
+        </button>
+        <button class="tab" data-tab="exam" role="tab">
+          <span class="tab-ico">⏱️</span>
+          <span class="tab-lbl">Thi 75p</span>
+        </button>
+        <button class="tab" data-tab="study" role="tab">
+          <span class="tab-ico">📖</span>
+          <span class="tab-lbl">Tra cứu</span>
+        </button>
+        <button class="tab" data-tab="essay" role="tab">
+          <span class="tab-ico">✍️</span>
+          <span class="tab-lbl">Tự luận</span>
+        </button>
+        <button class="tab" data-tab="knowledge" role="tab">
+          <span class="tab-ico">🎧</span>
+          <span class="tab-lbl">9 Vấn đề</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="btnTheme" class="icon-btn" title="Chuyển chế độ Sáng/Tối" aria-label="Chuyển giao diện">🌙</button>
+        <button id="btnReset" class="icon-btn icon-btn-text" title="Xóa toàn bộ tiến độ (cả ⭐ và Tự luận)">↺</button>
       </div>
     </div>
-
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="practice" role="tab">📝 Luyện tập</button>
-      <button class="tab" data-tab="exam" role="tab">⏱️ Thi thử</button>
-      <button class="tab" data-tab="study" role="tab">📖 Ôn nhanh &amp; Tra cứu</button>
-      <button class="tab" data-tab="essay" role="tab">✍️ Tự luận (Work Tree)</button>
-      <button class="tab" data-tab="knowledge" role="tab">📚 Tổng ôn 9 Vấn đề</button>
-    </nav>
   </header>
 
   <main class="container">
-    <!-- Global Stats Strip -->
+    <!-- COMPACT STATS BAR -->
     <section class="stats-strip" aria-label="Tiến độ học tập">
-      <div class="stat-item">
-        <span class="stat-label">Đã làm (6 chương)</span>
+      <div class="stat-pill">
+        <span class="stat-label">Đã làm</span>
         <strong id="statDone">0 / 682</strong>
       </div>
-      <div class="stat-item">
-        <span class="stat-label">Tỷ lệ đúng</span>
-        <strong id="statAcc">0%</strong>
+      <div class="stat-pill">
+        <span class="stat-label">Đúng</span>
+        <strong id="statAcc" class="text-ok">0%</strong>
       </div>
-      <div class="stat-item">
-        <span class="stat-label">Câu sai</span>
+      <div class="stat-pill">
+        <span class="stat-label">Sai</span>
         <strong id="statWrong" class="text-danger">0</strong>
       </div>
-      <div class="stat-item">
-        <span class="stat-label">Đánh dấu ⭐</span>
-        <strong id="statStar">0</strong>
+      <div class="stat-pill">
+        <span class="stat-label">Đánh dấu</span>
+        <strong id="statStar" class="text-warn">0</strong>
       </div>
     </section>
 
-    <!-- TAB 1: PRACTICE -->
+    <!-- ================= TAB 1: PRACTICE ================= -->
     <section id="tab-practice" class="tab-panel active">
-      <div class="toolbar">
-        <select id="practiceFilter" class="select">
+      <div class="control-card">
+        <select id="practiceFilter" class="select select-full" aria-label="Chọn chương trắc nghiệm">
           <option value="all" selected>Tất cả 6 chương (682 câu)</option>
           <option value="ch-1">Chương 1: Khái niệm, phương pháp &amp; ý nghĩa (96 câu)</option>
           <option value="ch-2">Chương 2: Cơ sở &amp; Quá trình hình thành (138 câu)</option>
@@ -71,33 +91,41 @@
           <option value="unanswered">Chỉ làm câu chưa làm</option>
         </select>
 
-        <label class="toggle-chip">
-          <input type="checkbox" id="chkShuffle" />
-          <span>Trộn câu</span>
-        </label>
-        <label class="toggle-chip">
-          <input type="checkbox" id="chkAutoNext" />
-          <span>Tự qua câu khi đúng</span>
-        </label>
-        <button id="btnToggleMap" class="btn-outline">Mục lục câu</button>
-        <button id="btnResetMcq" class="btn-outline" title="Xóa đáp án đã chọn để làm lại từ đầu (giữ nguyên ⭐ và Tự luận)">🔄 Làm lại trắc nghiệm</button>
+        <div class="chip-row">
+          <label class="chip-toggle">
+            <input type="checkbox" id="chkShuffle" />
+            <span>🔀 Trộn câu</span>
+          </label>
+          <label class="chip-toggle">
+            <input type="checkbox" id="chkAutoNext" />
+            <span>⚡ Tự qua</span>
+          </label>
+          <button id="btnToggleMap" class="chip-btn">📋 Mục lục</button>
+          <button id="btnResetMcq" class="chip-btn chip-btn-warn" title="Xóa đáp án đã chọn để làm lại từ đầu (giữ nguyên ⭐ và Tự luận)">🔄 Làm lại</button>
+        </div>
       </div>
 
       <div id="practiceEmpty" class="card empty-state hidden">
-        <p>Không có câu hỏi nào trong bộ lọc này.</p>
+        <div class="empty-ico">🎉</div>
+        <p>Không còn câu hỏi nào trong bộ lọc này.</p>
         <div class="empty-actions">
           <button id="btnBackAll" class="btn-primary">Quay lại Tất cả 682 câu</button>
-          <button id="btnResetMcqEmpty" class="btn-outline">🔄 Làm lại trắc nghiệm từ đầu</button>
+          <button id="btnResetMcqEmpty" class="btn-outline">🔄 Làm lại trắc nghiệm</button>
         </div>
       </div>
 
       <div id="practiceLayout" class="practice-layout">
         <div class="quiz-main">
+          <!-- Thin animated progress bar -->
+          <div class="progress-track" aria-hidden="true">
+            <div id="practiceProgressFill" class="progress-fill"></div>
+          </div>
+
           <div class="card question-card">
             <div class="q-meta">
               <span id="pCounter" class="pill">Câu 1 / 682</span>
               <span id="pSection" class="meta-section"></span>
-              <button id="btnStar" class="btn-star" title="Đánh dấu câu cần ôn lại">☆</button>
+              <button id="btnStar" class="btn-star" title="Đánh dấu câu cần ôn lại" aria-label="Đánh dấu sao">☆</button>
             </div>
             <h2 id="pQuestion" class="q-text"></h2>
             <div id="pOptions" class="options-list"></div>
@@ -105,53 +133,60 @@
           </div>
 
           <div class="nav-row">
-            <button id="btnPrev" class="btn-outline">← Câu trước</button>
-            <span class="shortcut-hint">Phím tắt: A–D (hoặc 1–4) chọn &bull; ← / → chuyển câu</span>
-            <button id="btnNext" class="btn-primary">Câu tiếp →</button>
+            <button id="btnPrev" class="btn-outline nav-btn">← Trước</button>
+            <span class="shortcut-hint">A–D / 1–4 chọn &bull; ← / → chuyển</span>
+            <button id="btnNext" class="btn-primary nav-btn">Tiếp →</button>
           </div>
         </div>
 
-        <aside id="qMapPanel" class="card qmap-panel">
+        <!-- Backdrop + Question Map (Right sidebar on Desktop, Bottom Sheet on Mobile) -->
+        <div id="qMapBackdrop" class="sheet-backdrop hidden"></div>
+        <aside id="qMapPanel" class="card qmap-panel" aria-label="Mục lục câu hỏi">
+          <div class="sheet-handle" aria-hidden="true"></div>
           <div class="qmap-head">
-            <strong>Danh sách câu</strong>
-            <span id="qMapCount" class="muted"></span>
+            <div>
+              <strong>Danh sách câu hỏi</strong>
+              <span id="qMapCount" class="muted"></span>
+            </div>
+            <button id="btnCloseMap" class="icon-btn sheet-close" aria-label="Đóng mục lục">✕</button>
           </div>
           <div id="qMapGrid" class="qmap-grid"></div>
         </aside>
       </div>
     </section>
 
-    <!-- TAB 2: EXAM -->
+    <!-- ================= TAB 2: EXAM ================= -->
     <section id="tab-exam" class="tab-panel">
       <div id="examSetup" class="card exam-setup">
-        <h2>Thi thử trắc nghiệm</h2>
-        <p class="muted">Hệ thống bốc ngẫu nhiên câu hỏi từ ngân hàng 682 câu và chấm điểm thang 10 ngay sau khi nộp bài.</p>
+        <div class="setup-badge">Đề chuẩn TMU &bull; 10 điểm</div>
+        <h2>Thi thử áp lực phòng thi</h2>
+        <p class="muted">Bấm giờ đếm ngược, tự chấm phần Trắc nghiệm (6đ) kèm giải thích giáo trình và đối chiếu dàn ý Tự luận (4đ).</p>
         <div class="exam-presets">
           <button class="preset-btn preset-featured" data-mode="full" data-count="20" data-min="75">
-            <strong>🎯 Đề chuẩn 10 điểm (20 TN cả 6 chương + 2 TL 9 Vấn đề)</strong>
-            <span>75 phút &bull; 6đ Trắc nghiệm (đều 6 chương) + 4đ Tự luận (Chương 1, 3, 4, 5, 6)</span>
+            <strong>🎯 Đề chuẩn 10 điểm (75 phút)</strong>
+            <span>20 câu Trắc nghiệm (6đ • 6 chương) + 2 câu Tự luận (4đ • 9 Vấn đề)</span>
           </button>
           <button class="preset-btn" data-mode="mcq" data-count="40" data-min="30">
-            <strong>Trắc nghiệm 40 câu (6 chương)</strong>
-            <span>30 phút</span>
+            <strong>Trắc nghiệm 40 câu</strong>
+            <span>30 phút &bull; Cả 6 chương</span>
           </button>
           <button class="preset-btn" data-mode="mcq" data-count="60" data-min="45">
-            <strong>Trắc nghiệm 60 câu (6 chương)</strong>
-            <span>45 phút</span>
+            <strong>Trắc nghiệm 60 câu</strong>
+            <span>45 phút &bull; Cả 6 chương</span>
           </button>
           <button class="preset-btn" data-mode="mcq" data-count="100" data-min="60">
-            <strong>Tổng ôn 100 câu TN (6 chương)</strong>
-            <span>60 phút</span>
+            <strong>Tổng ôn 100 câu TN</strong>
+            <span>60 phút &bull; Cả 6 chương</span>
           </button>
         </div>
       </div>
 
       <div id="examActive" class="hidden">
         <div class="card exam-bar">
-          <div>
-            <strong id="examProgress">Đã chọn: 0 / 40</strong>
+          <div class="exam-bar-left">
+            <div class="exam-timer" id="examTimer">75:00</div>
+            <div id="examProgress" class="exam-prog-text">Trắc nghiệm: 0/20</div>
           </div>
-          <div class="exam-timer" id="examTimer">30:00</div>
           <div class="exam-bar-actions">
             <button id="btnQuitExam" class="btn-ghost">Hủy</button>
             <button id="btnSubmitExam" class="btn-primary">Nộp bài</button>
@@ -171,8 +206,8 @@
             <p id="resSummary"></p>
             <div class="result-actions">
               <button id="btnReviewAll" class="btn-outline active-filter">Xem tất cả</button>
-              <button id="btnReviewWrong" class="btn-outline">Chỉ xem câu sai</button>
-              <button id="btnNewExam" class="btn-primary">Làm đề mới</button>
+              <button id="btnReviewWrong" class="btn-outline">Chỉ câu sai</button>
+              <button id="btnNewExam" class="btn-primary">Đề mới</button>
             </div>
           </div>
         </div>
@@ -180,24 +215,27 @@
       </div>
     </section>
 
-    <!-- TAB 3: STUDY / SEARCH -->
+    <!-- ================= TAB 3: STUDY / SEARCH ================= -->
     <section id="tab-study" class="tab-panel">
-      <div class="toolbar">
-        <input type="search" id="studySearch" class="search-input" placeholder="Tìm từ khóa câu hỏi hoặc đáp án (vd: Đại hội XI, Di chúc, đoàn kết)..." />
-        <select id="studyPart" class="select">
-          <option value="all" selected>Tất cả 6 chương (682 câu)</option>
-          <option value="ch-1">Chương 1 (96 câu)</option>
-          <option value="ch-2">Chương 2 (138 câu)</option>
-          <option value="ch-3">Chương 3 (126 câu)</option>
-          <option value="ch-4">Chương 4 (117 câu)</option>
-          <option value="ch-5">Chương 5 (80 câu)</option>
-          <option value="ch-6">Chương 6 (125 câu)</option>
-        </select>
-        <label class="toggle-chip highlight-chip">
-          <input type="checkbox" id="chkShowAns" checked />
-          <span>Bôi vàng đáp án</span>
-        </label>
+      <div class="control-card">
+        <input type="search" id="studySearch" class="search-input" placeholder="🔍 Tìm từ khóa câu hỏi, đáp án (vd: Đại hội XI, Di chúc)..." />
+        <div class="chip-row">
+          <select id="studyPart" class="select flex-1" aria-label="Lọc theo chương">
+            <option value="all" selected>Tất cả 6 chương (682 câu)</option>
+            <option value="ch-1">Chương 1 (96 câu)</option>
+            <option value="ch-2">Chương 2 (138 câu)</option>
+            <option value="ch-3">Chương 3 (126 câu)</option>
+            <option value="ch-4">Chương 4 (117 câu)</option>
+            <option value="ch-5">Chương 5 (80 câu)</option>
+            <option value="ch-6">Chương 6 (125 câu)</option>
+          </select>
+          <label class="chip-toggle highlight-chip">
+            <input type="checkbox" id="chkShowAns" checked />
+            <span>🟡 Bôi vàng đáp án</span>
+          </label>
+        </div>
       </div>
+
       <div class="study-meta">
         <span id="studyCount" class="muted"></span>
         <div id="studyPagerTop" class="pager"></div>
@@ -206,54 +244,56 @@
       <div id="studyPagerBottom" class="pager pager-bottom"></div>
     </section>
 
-    <!-- TAB 4: ESSAY (9 VẤN ĐỀ) -->
+    <!-- ================= TAB 4: ESSAY WORK TREE ================= -->
     <section id="tab-essay" class="tab-panel">
-      <div class="card essay-banner">
-        <div>
-          <h2>Work Tree Tự luận – 9 Vấn đề (Chương 1, 3, 4, 5, 6) &rarr; 24 Luận điểm &rarr; 33 Câu hỏi</h2>
-          <p class="muted">Trọng tâm Tự luận tập trung vào <strong>9 Vấn đề thuộc Chương 1, 3, 4, 5, 6</strong>: mỗi vấn đề gồm <strong>1 câu tổng hợp</strong> + <strong>các câu theo từng luận điểm</strong> kèm dàn ý 4 điểm.</p>
+      <div class="card hero-card">
+        <div class="hero-row">
+          <div>
+            <h2>✍️ Work Tree Tự luận (9 Vấn đề)</h2>
+            <p class="muted">Trọng tâm <strong>Chương 1, 3, 4, 5, 6</strong> &bull; 9 Vấn đề &rarr; 24 Luận điểm &rarr; 33 Câu hỏi kèm audio &amp; dàn ý 4đ.</p>
+          </div>
+          <div class="essay-progress-pill" id="essayProgress">Đã thuộc: 0 / 33</div>
         </div>
-        <div class="essay-progress-pill" id="essayProgress">Đã thuộc: 0 / 33</div>
       </div>
 
-      <div class="toolbar">
-        <select id="essayIssueFilter" class="select">
-          <option value="all">Tất cả 9 vấn đề (33 câu)</option>
-          <option value="1">Vấn đề 1: Ý nghĩa học tập môn TTHCM</option>
-          <option value="2">Vấn đề 2: Độc lập dân tộc – Quyền thiêng liêng</option>
-          <option value="3">Vấn đề 3: Cách mạng giải phóng dân tộc (LĐ 1, 3, 4)</option>
-          <option value="4">Vấn đề 4: Nhà nước của nhân dân &amp; vì nhân dân</option>
-          <option value="5">Vấn đề 5: Nhà nước trong sạch &amp; phòng chống tiêu cực</option>
-          <option value="6">Vấn đề 6: Đại đoàn kết toàn dân tộc (Vai trò &amp; Điều kiện)</option>
-          <option value="7">Vấn đề 7: Nguyên tắc đoàn kết quốc tế</option>
-          <option value="8">Vấn đề 8: Vai trò &amp; chuẩn mực đạo đức cách mạng</option>
-          <option value="9">Vấn đề 9: Nội dung &amp; phương pháp xây dựng con người</option>
-        </select>
-        <select id="essayTypeFilter" class="select">
-          <option value="all">Tất cả dạng câu (33)</option>
-          <option value="core">Chỉ 9 câu tổng hợp vấn đề</option>
-          <option value="branch">Chỉ 24 câu theo từng luận điểm</option>
-          <option value="unlearned">Chỉ câu chưa thuộc</option>
-        </select>
-        <input type="search" id="essaySearch" class="search-input" placeholder="Tìm từ khóa tự luận (vd: con đỉa, giặc nội xâm, vừa hồng vừa chuyên)..." />
-        <button id="btnToggleAllEssays" class="btn-outline">Mở tất cả dàn ý</button>
+      <div class="control-card">
+        <input type="search" id="essaySearch" class="search-input" placeholder="🔍 Tìm từ khóa tự luận (vd: con đỉa, giặc nội xâm, vừa hồng vừa chuyên)..." />
+        <div class="chip-row">
+          <select id="essayIssueFilter" class="select flex-1" aria-label="Chọn vấn đề">
+            <option value="all">Tất cả 9 vấn đề (33 câu)</option>
+            <option value="1">VĐ 1 (Ch.1): Ý nghĩa học tập môn TTHCM</option>
+            <option value="2">VĐ 2 (Ch.3): Độc lập dân tộc – Quyền thiêng liêng</option>
+            <option value="3">VĐ 3 (Ch.3): Cách mạng giải phóng dân tộc</option>
+            <option value="4">VĐ 4 (Ch.4): Nhà nước của nhân dân &amp; vì nhân dân</option>
+            <option value="5">VĐ 5 (Ch.4): Phòng chống tiêu cực trong Nhà nước</option>
+            <option value="6">VĐ 6 (Ch.5): Đại đoàn kết toàn dân tộc</option>
+            <option value="7">VĐ 7 (Ch.5): Nguyên tắc đoàn kết quốc tế</option>
+            <option value="8">VĐ 8 (Ch.6): Vai trò &amp; chuẩn mực đạo đức</option>
+            <option value="9">VĐ 9 (Ch.6): Nội dung &amp; phương pháp xây dựng con người</option>
+          </select>
+          <select id="essayTypeFilter" class="select" aria-label="Dạng câu">
+            <option value="all">Tất cả (33)</option>
+            <option value="core">9 câu tổng hợp</option>
+            <option value="branch">24 câu luận điểm</option>
+            <option value="unlearned">Chưa thuộc</option>
+          </select>
+          <button id="btnToggleAllEssays" class="chip-btn">Mở tất cả dàn ý</button>
+        </div>
       </div>
 
       <div id="essayList" class="essay-list"></div>
     </section>
 
-    <!-- TAB 5: TỔNG ÔN KIẾN THỨC 9 VẤN ĐỀ -->
+    <!-- ================= TAB 5: TỔNG ÔN 9 VẤN ĐỀ + AUDIO ================= -->
     <section id="tab-knowledge" class="tab-panel">
-      <div class="card essay-banner">
-        <div>
-          <h2>📚 Tổng ôn kiến thức chi tiết 9 Vấn đề trọng tâm</h2>
-          <p class="muted">Nội dung đầy đủ kèm toàn bộ luận điểm, dẫn chứng, liên hệ thực tiễn &amp; từ khóa chốt ý trích trực tiếp từ <strong>TTHCM 9 Vấn đề.docx</strong>.</p>
-        </div>
+      <div class="card hero-card">
+        <h2>🎧 Tổng ôn 9 Vấn đề &amp; Audio nghe offline</h2>
+        <p class="muted">Nội dung chi tiết từng luận điểm, dẫn chứng, liên hệ sinh viên &amp; giọng đọc nữ Hoài Mỹ (chỉnh tốc độ 1.0x–1.75x).</p>
       </div>
 
-      <div class="toolbar">
+      <div class="control-card">
+        <input type="search" id="knowledgeSearch" class="search-input" placeholder="🔍 Tìm nhanh trong 9 vấn đề (vd: Vécxây, bốn mùa, 5 ngón tay)..." />
         <div id="knowledgePills" class="knowledge-pills"></div>
-        <input type="search" id="knowledgeSearch" class="search-input" placeholder="Tìm nhanh trong 9 vấn đề (vd: Vécxây, con đỉa, giặc nội xâm, bốn mùa)..." />
       </div>
 
       <div id="knowledgeList" class="knowledge-list"></div>
