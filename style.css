@@ -43,6 +43,10 @@
 
 * { box-sizing: border-box; }
 
+html, body {
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
@@ -108,7 +112,10 @@ body {
   display: flex;
   gap: 4px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
+.tabs::-webkit-scrollbar { display: none; }
 
 .tab {
   background: transparent;
@@ -191,6 +198,8 @@ body {
   border-radius: 8px;
   padding: 9px 12px;
   font-size: 14px;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .search-input {
@@ -327,6 +336,7 @@ button {
   font-size: 17px;
   font-weight: 600;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .options-list {
@@ -1006,4 +1016,57 @@ button {
   .exam-presets { grid-template-columns: 1fr; }
   .shortcut-hint { display: none; }
   .result-card { flex-direction: column; text-align: center; }
+  .qmap-grid { grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); }
+  .qmap-panel { max-height: 260px; }
+}
+
+@media (max-width: 640px) {
+  .topbar { position: static; }
+  .topbar-inner { padding: 10px 14px 8px; gap: 10px; }
+  .brand-logo { width: 36px; height: 36px; border-radius: 8px; }
+  .brand h1 { font-size: 15px; }
+  .subtitle { display: none; }
+  .btn-ghost { padding: 6px 8px; font-size: 12.5px; }
+  .tabs { padding: 0 10px; gap: 2px; }
+  .tab { padding: 10px 11px; font-size: 13.5px; }
+
+  .container { margin: 12px auto 40px; padding: 0 12px; }
+  .stats-strip { gap: 8px; margin-bottom: 12px; }
+  .stat-item { padding: 10px 12px; }
+  .stat-item strong { font-size: 17px; }
+
+  .card { padding: 14px; }
+  .toolbar { gap: 8px; margin-bottom: 12px; }
+  .select, .search-input, .essay-draft, .exam-essay-answer {
+    width: 100%;
+    font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+  }
+  .toggle-chip { padding: 8px 10px; font-size: 13.5px; }
+
+  .q-text { font-size: 16px; }
+  .opt-btn { padding: 12px; font-size: 15px; min-height: 46px; }
+  .nav-row { gap: 8px; }
+  .nav-row button { flex: 1; padding: 11px 10px; }
+
+  .exam-bar {
+    top: 0;
+    padding: 10px 12px;
+    flex-wrap: wrap;
+    border-radius: 0 0 10px 10px;
+  }
+  .exam-timer { font-size: 18px; }
+
+  .wt-issue-head { padding: 12px 14px; }
+  .wt-issue-title strong { font-size: 14.5px; }
+  .wt-branches { padding: 10px 10px 12px 18px; }
+  .wt-branches::before { left: 8px; }
+  .wt-branch-node { padding: 12px; }
+  .wt-branch-node::before { left: -10px; width: 9px; }
+
+  .k-card { padding: 14px; }
+  .k-card-title { font-size: 16px; }
+
+  .audio-bar { padding: 8px 10px; gap: 8px; }
+  .audio-bar audio { flex: 1 1 100%; order: 3; width: 100%; }
+  .audio-speed { margin-left: auto; }
 }
