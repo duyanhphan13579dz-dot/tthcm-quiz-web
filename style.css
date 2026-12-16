@@ -75,14 +75,12 @@ body {
   gap: 12px;
 }
 
-.brand-badge {
-  background: var(--primary);
-  color: #fff;
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.5px;
-  padding: 6px 10px;
-  border-radius: 8px;
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(158, 27, 27, 0.25);
 }
 
 .brand h1 {
