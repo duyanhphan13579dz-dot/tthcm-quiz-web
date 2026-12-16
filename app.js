@@ -17,11 +17,12 @@
           starred: parsed.starred || {},
           learnedEssays: parsed.learnedEssays || {},
           roadmapChecks: parsed.roadmapChecks || {},
+          examDate: parsed.examDate || ROADMAP.examDate || '2026-12-25',
           theme: parsed.theme || 'light',
         };
       }
     } catch (_) {}
-    return { answers: {}, starred: {}, learnedEssays: {}, roadmapChecks: {}, theme: 'light' };
+    return { answers: {}, starred: {}, learnedEssays: {}, roadmapChecks: {}, examDate: ROADMAP.examDate || '2026-12-25', theme: 'light' };
   };
 
   const state = loadState();
@@ -748,6 +749,13 @@
     listEl.appendChild(frag);
   };
 
+  $('rmExamDate').addEventListener('change', (ev) => {
+    if (!ev.target.value) return;
+    state.examDate = ev.target.value;
+    saveState();
+    renderRoadmap();
+  });
+
   $('studySearch').addEventListener('input', () => { studyPage = 1; renderStudy(); });
   $('studyPart').addEventListener('change', () => { studyPage = 1; renderStudy(); });
   $('chkShowAns').addEventListener('change', () => renderStudy());
@@ -899,6 +907,13 @@
     listEl.appendChild(frag);
   };
 
+  $('rmExamDate').addEventListener('change', (ev) => {
+    if (!ev.target.value) return;
+    state.examDate = ev.target.value;
+    saveState();
+    renderRoadmap();
+  });
+
   $('essayIssueFilter').addEventListener('change', renderEssays);
   $('essayTypeFilter').addEventListener('change', renderEssays);
   $('essaySearch').addEventListener('input', renderEssays);
@@ -1007,6 +1022,13 @@
     listEl.appendChild(frag);
   };
 
+  $('rmExamDate').addEventListener('change', (ev) => {
+    if (!ev.target.value) return;
+    state.examDate = ev.target.value;
+    saveState();
+    renderRoadmap();
+  });
+
   $('knowledgeSearch').addEventListener('input', renderKnowledge);
 
   // =========================================================================
@@ -1035,18 +1057,42 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const addDaysIso = (isoStr, deltaDays) => {
+    const [y, m, d] = isoStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d + deltaDays);
+    const yy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    return `${yy}-${mm}-${dd}`;
+  };
+
+  const fmtDdMm = (isoStr) => {
+    const [, m, d] = isoStr.split('-');
+    return `${d}/${m}`;
+  };
+
+  const fmtDdMmYyyy = (isoStr) => {
+    const [y, m, d] = isoStr.split('-');
+    return `${d}/${m}/${y}`;
+  };
+
   const renderRoadmap = () => {
     const days = ROADMAP.days || [];
     const todayIso = getTodayIso();
+    const examIso = state.examDate || ROADMAP.examDate || '2026-12-25';
+
+    const dateInput = $('rmExamDate');
+    if (dateInput && dateInput.value !== examIso) dateInput.value = examIso;
 
     // Countdown badge
-    const examMs = new Date(`${ROADMAP.examDate}T00:00:00`).getTime();
+    const examMs = new Date(`${examIso}T00:00:00`).getTime();
     const todayMs = new Date(`${todayIso}T00:00:00`).getTime();
     const diffDays = Math.ceil((examMs - todayMs) / (1000 * 60 * 60 * 24));
-    let cdText = '🎯 Ngày thi: 25/12/2026';
-    if (diffDays > 0) cdText = `⏳ Còn ${diffDays} ngày nữa đến ngày thi 25/12`;
-    else if (diffDays === 0) cdText = '🔥 HÔM NAY LÀ NGÀY THI 25/12 — BÌNH TĨNH CHỐT A!';
-    else cdText = '✅ Đã qua ngày thi 25/12/2026';
+    const examLabel = fmtDdMmYyyy(examIso);
+    let cdText = `🎯 Ngày thi: ${examLabel}`;
+    if (diffDays > 0) cdText = `⏳ Còn ${diffDays} ngày nữa đến ngày thi ${examLabel}`;
+    else if (diffDays === 0) cdText = `🔥 HÔM NAY LÀ NGÀY THI ${examLabel} — BÌNH TĨNH CHỐT A!`;
+    else cdText = `✅ Đã qua ngày thi ${examLabel}`;
     $('rmCountdown').textContent = cdText;
 
     // Progress calculation
@@ -1059,9 +1105,16 @@
     const listEl = $('roadmapList');
     listEl.innerHTML = '';
     const frag = document.createDocumentFragment();
+    const totalDays = days.length;
 
-    days.forEach((day) => {
-      const isToday = day.date === todayIso;
+    days.forEach((day, idx) => {
+      // Dynamically anchor every day backward from the chosen exam date
+      const offsetFromExam = idx - (totalDays - 1);
+      const dayIso = addDaysIso(examIso, offsetFromExam);
+      const dayBadge = offsetFromExam === 0
+        ? `NGÀY THI • ${fmtDdMm(dayIso)}`
+        : `Ngày ${idx + 1} • ${fmtDdMm(dayIso)}`;
+      const isToday = dayIso === todayIso;
       const doneInDay = day.tasks.filter((t) => state.roadmapChecks[t.id]).length;
       const isAllDone = doneInDay === day.tasks.length && day.tasks.length > 0;
 
@@ -1073,7 +1126,7 @@
       head.innerHTML = `
         <div class="rm-day-head-left">
           <div class="rm-day-badges">
-            <span class="pill">${esc(day.label)}</span>
+            <span class="pill">${esc(dayBadge)}</span>
             ${isToday ? '<span class="rm-today-tag">Hôm nay</span>' : ''}
             ${isAllDone ? '<span class="badge-core" style="background:var(--ok-border)">✓ Xong</span>' : ''}
           </div>
@@ -1117,6 +1170,13 @@
 
     listEl.appendChild(frag);
   };
+
+  $('rmExamDate').addEventListener('change', (ev) => {
+    if (!ev.target.value) return;
+    state.examDate = ev.target.value;
+    saveState();
+    renderRoadmap();
+  });
 
   // Init
   renderStats();
