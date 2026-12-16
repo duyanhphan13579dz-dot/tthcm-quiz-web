@@ -54,6 +54,34 @@
     </div>`;
   };
 
+  const buildAudioBar = (issueNum) => {
+    const numStr = String(issueNum).padStart(2, '0');
+    const wrap = document.createElement('div');
+    wrap.className = 'audio-bar';
+    wrap.innerHTML = `
+      <span class="audio-bar-label">🎧 Nghe Vấn đề ${issueNum}</span>
+      <audio controls preload="none" src="audio/VD${numStr}.mp3"></audio>
+      <select class="audio-speed" title="Tốc độ đọc">
+        <option value="1">1.0x</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="1.75">1.75x</option>
+      </select>
+    `;
+    const audioEl = wrap.querySelector('audio');
+    const speedEl = wrap.querySelector('.audio-speed');
+    speedEl.addEventListener('change', () => {
+      audioEl.playbackRate = Number(speedEl.value);
+    });
+    audioEl.addEventListener('play', () => {
+      document.querySelectorAll('audio').forEach((other) => {
+        if (other !== audioEl && !other.paused) other.pause();
+      });
+      audioEl.playbackRate = Number(speedEl.value);
+    });
+    return wrap;
+  };
+
   // Theme
   const applyTheme = () => {
     document.documentElement.setAttribute('data-theme', state.theme);
@@ -736,6 +764,7 @@
 
       const branchesEl = document.createElement('div');
       branchesEl.className = `wt-branches${isCollapsed ? ' hidden' : ''}`;
+      branchesEl.appendChild(buildAudioBar(issueNum));
 
       headBtn.addEventListener('click', () => {
         collapsedIssues[issueNum] = !branchesEl.classList.contains('hidden');
@@ -911,6 +940,9 @@
         document.querySelector('.tab[data-tab="essay"]').click();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
+
+      const headEl = card.querySelector('.k-card-head');
+      headEl.insertAdjacentElement('afterend', buildAudioBar(it.issue));
 
       frag.appendChild(card);
     });
