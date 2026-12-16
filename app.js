@@ -289,6 +289,36 @@
     $('practiceLayout').classList.toggle('map-hidden');
   });
 
+  const resetMcqProgress = () => {
+    const filter = $('practiceFilter').value;
+    if (filter.startsWith('ch-')) {
+      const ch = Number(filter.split('-')[1]);
+      const count = QUESTIONS.filter((q) => q.chapter === ch && state.answers[q.id] !== undefined).length;
+      if (!count) {
+        alert(`Chương ${ch} chưa có câu nào đã làm.`);
+        return;
+      }
+      if (!confirm(`Làm lại toàn bộ câu trắc nghiệm Chương ${ch} (${count} câu đã làm)?\n(Danh sách ⭐ và tiến độ Tự luận vẫn được giữ nguyên)`)) return;
+      QUESTIONS.forEach((q) => {
+        if (q.chapter === ch) delete state.answers[q.id];
+      });
+    } else {
+      const count = Object.keys(state.answers).length;
+      if (!count) {
+        alert('Bạn chưa làm câu trắc nghiệm nào.');
+        return;
+      }
+      if (!confirm(`Làm lại toàn bộ ${count} câu trắc nghiệm đã trả lời?\n(Danh sách ⭐ và tiến độ Tự luận vẫn được giữ nguyên)`)) return;
+      state.answers = {};
+    }
+    saveState();
+    renderStats();
+    rebuildPracticeList(false);
+  };
+
+  $('btnResetMcq').addEventListener('click', resetMcqProgress);
+  $('btnResetMcqEmpty').addEventListener('click', resetMcqProgress);
+
   // Keyboard shortcuts in practice mode
   document.addEventListener('keydown', (e) => {
     if (activeTab !== 'practice') return;

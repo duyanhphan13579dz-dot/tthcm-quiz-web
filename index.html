@@ -77,11 +77,15 @@
           <span>Tự qua câu khi đúng</span>
         </label>
         <button id="btnToggleMap" class="btn-outline">Mục lục câu</button>
+        <button id="btnResetMcq" class="btn-outline" title="Xóa đáp án đã chọn để làm lại từ đầu (giữ nguyên ⭐ và Tự luận)">🔄 Làm lại trắc nghiệm</button>
       </div>
 
       <div id="practiceEmpty" class="card empty-state hidden">
         <p>Không có câu hỏi nào trong bộ lọc này.</p>
-        <button id="btnBackAll" class="btn-primary">Quay lại Tất cả 682 câu</button>
+        <div class="empty-actions">
+          <button id="btnBackAll" class="btn-primary">Quay lại Tất cả 682 câu</button>
+          <button id="btnResetMcqEmpty" class="btn-outline">🔄 Làm lại trắc nghiệm từ đầu</button>
+        </div>
       </div>
 
       <div id="practiceLayout" class="practice-layout">

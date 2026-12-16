@@ -660,6 +660,7 @@ button {
 .pager-bottom { justify-content: center; margin-top: 18px; }
 .muted { color: var(--muted); font-size: 13.5px; }
 .empty-state { text-align: center; padding: 40px 20px; }
+.empty-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 
 /* Essay Tab (9 Vấn đề) */
 .essay-banner {
